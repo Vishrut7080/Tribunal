@@ -5,46 +5,61 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tribunal</title>
 <style>
-  :root { --ink:#1b1f24; --muted:#5b6570; --line:#d6dbe0; --bg:#f6f7f8; --card:#fff; --bad:#b3261e; --badbg:#fdecea; --ok:#1d6b3a; }
+  /* Colour rules: red is used ONLY for failures and errors. JUSTIFIED and NOT JUSTIFIED look identical
+     (no green/red valence). Judges differ by an identification accent only; all cards have equal weight. */
+  :root { --ink:#1f2430; --muted:#555b68; --line:#d9cfbd; --bg:#f4efe6; --card:#fffdf8; --navy:#22304a;
+          --gold:#8a5f1c; --bad:#a4161a; --badbg:#fdeaea; --a:#2f4b7c; --b:#1f6f78; --c:#6b3f78; }
   * { box-sizing: border-box; }
-  body { margin:0; font:16px/1.5 system-ui, sans-serif; color:var(--ink); background:var(--bg); }
+  body { margin:0; font:16px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; color:var(--ink); background:var(--bg); }
   main { max-width:1100px; margin:0 auto; padding:24px 16px 64px; }
-  h1 { margin:0 0 4px; font-size:28px; }
-  h2 { font-size:20px; margin:32px 0 12px; }
-  .sub { color:var(--muted); margin:0 0 20px; }
-  textarea { width:100%; min-height:220px; font:13px/1.4 ui-monospace, monospace; padding:10px; border:1px solid var(--line); border-radius:6px; }
-  button { font:inherit; padding:10px 20px; border-radius:6px; border:1px solid var(--ink); background:var(--ink); color:#fff; cursor:pointer; }
+  header { border-bottom:3px double var(--gold); margin-bottom:8px; padding-bottom:8px; }
+  h1 { margin:0 0 4px; font:700 32px Georgia, "Times New Roman", serif; color:var(--navy); letter-spacing:.5px; }
+  h2 { font:700 20px Georgia, "Times New Roman", serif; color:var(--navy); margin:32px 0 12px; }
+  .sub { color:var(--muted); margin:0 0 12px; }
+  textarea { width:100%; min-height:220px; font:13px/1.4 ui-monospace, Consolas, monospace; padding:10px;
+             border:1px solid var(--line); border-radius:6px; background:var(--card); color:var(--ink); }
+  textarea:focus, button:focus-visible, summary:focus-visible { outline:3px solid var(--gold); outline-offset:2px; }
+  button { font:inherit; padding:10px 22px; border-radius:6px; border:1px solid var(--navy); background:var(--navy); color:#fff; cursor:pointer; }
+  button:hover:not(:disabled) { background:#2f4166; }
   button:disabled { opacity:.5; cursor:not-allowed; }
   .row { display:flex; gap:12px; align-items:center; flex-wrap:wrap; margin-top:12px; }
   .msg { padding:10px 14px; border-radius:6px; margin-top:12px; }
   .msg.err { background:var(--badbg); color:var(--bad); border:1px solid var(--bad); }
   .progress { display:grid; grid-template-columns:repeat(auto-fill,minmax(210px,1fr)); gap:8px; margin-top:12px; }
   .pill { border:1px solid var(--line); background:var(--card); border-radius:6px; padding:6px 10px; font-size:14px; }
-  .pill b { text-transform:uppercase; font-size:12px; margin-left:6px; }
+  .pill b { text-transform:uppercase; font-size:12px; margin-left:6px; color:var(--muted); }
+  .pill.running { border-color:var(--gold); }
+  .pill.running b { color:var(--gold); }
+  .pill.done b { color:var(--navy); }
   .pill.failed { border-color:var(--bad); color:var(--bad); background:var(--badbg); }
-  .pill.done b { color:var(--ok); }
-  .notice { font-weight:600; margin:0 0 12px; }
+  .pill.failed b { color:var(--bad); }
+  .notice { font-weight:600; margin:0 0 12px; padding:8px 12px; border-left:4px solid var(--gold); background:var(--card); }
   .verdicts { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; }
   @media (max-width:800px) { .verdicts { grid-template-columns:1fr; } }
-  .judge { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:16px; }
-  .judge h3 { margin:0; font-size:16px; }
+  .judge { background:var(--card); border:1px solid var(--line); border-top:6px solid var(--navy); border-radius:8px; padding:16px; }
+  .judge.judge_a { border-top-color:var(--a); }
+  .judge.judge_b { border-top-color:var(--b); }
+  .judge.judge_c { border-top-color:var(--c); }
+  .judge h3 { margin:0; font:700 17px Georgia, serif; }
   .judge .school { color:var(--muted); font-size:13px; margin-bottom:8px; }
-  .verdict { font-size:24px; font-weight:800; margin:6px 0 10px; }
+  .verdict { font:800 24px Georgia, serif; margin:6px 0 10px; color:var(--ink); }
   .failbox { border:2px solid var(--bad); background:var(--badbg); color:var(--bad); border-radius:6px; padding:12px; }
   .failbox strong { display:block; font-size:22px; }
-  .label { font-size:12px; text-transform:uppercase; color:var(--muted); margin-top:12px; }
+  .label { font-size:12px; text-transform:uppercase; letter-spacing:.5px; color:var(--gold); font-weight:700; margin-top:12px; }
   .judge ul { margin:4px 0; padding-left:20px; }
   details { background:var(--card); border:1px solid var(--line); border-radius:6px; padding:8px 12px; margin-top:8px; }
-  summary { cursor:pointer; font-weight:600; }
-  .hist button { background:#fff; color:var(--ink); border-color:var(--line); padding:4px 10px; }
+  summary { cursor:pointer; font-weight:600; color:var(--navy); }
+  .hist button { background:var(--card); color:var(--navy); border-color:var(--line); padding:4px 10px; }
   .hist li { margin:6px 0; }
   .small { color:var(--muted); font-size:13px; }
 </style>
 </head>
 <body>
 <main>
-  <h1>Tribunal</h1>
-  <p class="sub">A charge sheet goes to four advocates and three judges. Each judge rules alone.</p>
+  <header>
+    <h1>Tribunal</h1>
+    <p class="sub">A charge sheet goes to four advocates and three judges. Each judge rules alone.</p>
+  </header>
 
   <section aria-label="Charge sheet">
     <h2>1. Charge sheet</h2>
@@ -121,7 +136,7 @@ function stated(o) { return [para("label", "Strongest objection"), para("", o.st
 
 function renderJudge(id, slot) {
   const [name, school] = JUD[id];
-  const card = el("div", {class: "judge"}, el("h3", {}, name), para("school", school));
+  const card = el("div", {class: "judge " + id}, el("h3", {}, name), para("school", school));
   if (slot.status === "done") {
     const o = slot.output;
     card.append(para("verdict", o.verdict), para("label", "Main principle"), para("", o.main_principle),
