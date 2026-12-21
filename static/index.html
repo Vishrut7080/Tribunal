@@ -86,6 +86,7 @@ const JUD = {judge_a:["Judge A","Duty and Right"], judge_b:["Judge B","Harm and 
              judge_c:["Judge C","Power and Responsibility"]};
 const $ = id => document.getElementById(id);
 let timer = null, started = 0, currentId = null;
+const openAdv = new Set(); // advocate panels the user opened; survives re-renders
 
 // All model text is inserted as plain text nodes.
 function el(tag, props = {}, ...kids) {
@@ -142,6 +143,8 @@ function renderJudge(id, slot) {
 function renderAdvocate(id, slot) {
   const [name, side] = ADV[id];
   const d = el("details", {}, el("summary", {}, `${name} (${side})`));
+  d.open = openAdv.has(id);
+  d.addEventListener("toggle", () => { d.open ? openAdv.add(id) : openAdv.delete(id); });
   if (slot.status === "done") {
     const o = slot.output;
     d.append(para("label", "Position"), para("", o.position), para("label", "Points"));
@@ -214,7 +217,7 @@ async function loadHistory() {
   if (!runs.length) { ul.append(el("li", {class: "small"}, "No runs yet.")); return; }
   runs.forEach(r => {
     const b = el("button", {}, "Open");
-    b.onclick = async () => { showError(""); stopTimer(); $("elapsed").textContent = "";
+    b.onclick = async () => { showError(""); stopTimer(); openAdv.clear(); $("elapsed").textContent = "";
       $("progressSection").hidden = false;
       try { currentId = r.id; renderRun(await api("/api/runs/" + r.id)); } catch (e) { showError(e.message); } };
     ul.append(el("li", {}, `${r.created_at.slice(0, 19).replace("T", " ")} · ${r.case_id} · ${r.status} `, b));
