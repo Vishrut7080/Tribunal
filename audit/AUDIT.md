@@ -4,7 +4,7 @@ Decisions, actions and checks, newest last.
 
 - 2026-12-21: repository created locally; no code yet.
 - 2026-12-21: decisions: Python FastAPI (no stack guideline in course files), Render hosting, SQLite storage, OpenRouter provider. Source: user choices.
-- 2026-12-21: wrote docs/SPEC.md v0.1 and AGENTS.md from course Session 4 slides and the Jon Snow asset pack. Not yet reviewed by user.
+- 2026-12-21: wrote docs/SPEC.md v0.1 and AGENTS.md from course Session 4 slides and the Jon Snow asset pack. Reviewed by user.
 - 2026-12-21: added scripts/extract_assets.py, which extracts the charge sheet and 7 agent profiles verbatim from the asset pack docx (no retyping). Generated data/charge_sheet_TRB-JS-001.json, prompts/{jon,tyrion,daenerys,grey_worm,judge_a,judge_b,judge_c}.md, prompts/output_formats.md.
 - 2026-12-21: check: counts match the docx (8 agreed facts, 6 open questions, 6 evidence rules, 7 profiles); profile first and last lines spot-checked.
 - 2026-12-21: built back end in src/tribunal: schemas.py (validators), prompts.py, llm.py (OpenRouter), runner.py (run protocol), db.py (SQLite), app.py (FastAPI: /api/charge-sheet, /api/runs). Added requirements.txt, requirements-dev.txt.
@@ -16,3 +16,4 @@ Decisions, actions and checks, newest last.
 - 2026-12-21: added render.yaml (web service, Python 3.11.9, start command uses the app factory, health check /api/charge-sheet, OPENROUTER_API_KEY set only in the Render dashboard). Known limit: the free Render disk is not persistent, so the SQLite file is at /tmp and run history is lost on restart or redeploy. Acceptable for the course demo; state it in the README.
 - 2026-12-21: bug found by user: advocate detail panels closed by themselves while a run was polling (page was rebuilt every 1.5 s). Fix: remember opened panels in a Set and restore them after each render; cleared when opening a past run. JS syntax checked; not tested in a browser.
 - 2026-12-21: restyled front end (parchment/navy/gold). Red is only for FAILED/errors; JUSTIFIED and NOT JUSTIFIED share one style; judges get identification accents only. Text contrast checked by calculation (all >= 4.5:1). Not viewed in a browser.
+- 2026-12-21: added delete of past runs at the owner's request: Store.delete, DELETE /api/runs/{id} (204, 404 if missing), Delete button with confirm() in the history list. This departs from the original spec ('no extra controls'); docs/SPEC.md section 8 updated. 3 new tests.

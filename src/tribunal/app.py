@@ -61,6 +61,13 @@ def create_app(client_factory=None, db_path=None):
             raise HTTPException(404, "run not found")
         return r
 
+    @app.delete("/api/runs/{rid}", status_code=204)
+    def delete_run(rid: str):
+        # A run still in progress may be deleted too: this also clears runs orphaned by a restart.
+        # Its background thread keeps going but its later saves update no row.
+        if not store.delete(rid):
+            raise HTTPException(404, "run not found")
+
     if STATIC.exists():
         @app.get("/")
         def index():

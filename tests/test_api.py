@@ -65,3 +65,24 @@ def test_front_end_served_and_states_not_merged(tmp_path):
     assert r.status_code == 200
     assert "The verdicts are not merged. The final judgment is yours." in r.text
     assert "innerHTML" not in r.text  # model text is only inserted as text
+
+
+def test_delete_run(tmp_path, sheet):
+    api = make(tmp_path)
+    rid = api.post("/api/runs", json=sheet).json()["id"]
+    wait(api, rid)
+    assert api.delete(f"/api/runs/{rid}").status_code == 204
+    assert api.get(f"/api/runs/{rid}").status_code == 404
+    assert api.get("/api/runs").json() == []
+
+
+def test_delete_unknown_run_404(tmp_path):
+    assert make(tmp_path).delete("/api/runs/nope").status_code == 404
+
+
+def test_delete_only_removes_that_run(tmp_path, sheet):
+    api = make(tmp_path)
+    a = api.post("/api/runs", json=sheet).json()["id"]; wait(api, a)
+    b = api.post("/api/runs", json=sheet).json()["id"]; wait(api, b)
+    api.delete(f"/api/runs/{a}")
+    assert [r["id"] for r in api.get("/api/runs").json()] == [b]

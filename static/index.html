@@ -51,6 +51,7 @@
   summary { cursor:pointer; font-weight:600; color:var(--navy); }
   .hist button { background:var(--card); color:var(--navy); border-color:var(--line); padding:4px 10px; }
   .hist li { margin:6px 0; }
+  .hist button.danger { color:var(--bad); border-color:var(--bad); }
   .small { color:var(--muted); font-size:13px; }
 </style>
 </head>
@@ -198,7 +199,10 @@ async function poll(id) {
   for (;;) {
     let run;
     try { run = await api("/api/runs/" + id); }
-    catch (e) { showError("Lost contact with the server: " + e.message); break; }
+    catch (e) {
+      if (currentId !== id) { stopTimer(); $("run").disabled = false; return; }  // this run was deleted
+      showError("Lost contact with the server: " + e.message); break;
+    }
     if (currentId !== id) return;
     renderRun(run);
     if (run.state.status !== "running") {
@@ -235,7 +239,19 @@ async function loadHistory() {
     b.onclick = async () => { showError(""); stopTimer(); openAdv.clear(); $("elapsed").textContent = "";
       $("progressSection").hidden = false;
       try { currentId = r.id; renderRun(await api("/api/runs/" + r.id)); } catch (e) { showError(e.message); } };
-    ul.append(el("li", {}, `${r.created_at.slice(0, 19).replace("T", " ")} · ${r.case_id} · ${r.status} `, b));
+    const del = el("button", {class: "danger", ariaLabel: "Delete run " + r.id}, "Delete");
+    del.onclick = async () => {
+      if (!confirm("Delete this run permanently? This cannot be undone.")) return;
+      try {
+        await api("/api/runs/" + r.id, {method: "DELETE"});
+        if (currentId === r.id) {
+          currentId = null; stopTimer(); $("elapsed").textContent = "";
+          $("progressSection").hidden = true; $("resultSection").hidden = true; $("run").disabled = false;
+        }
+        showError(""); loadHistory();
+      } catch (e) { showError("Could not delete the run: " + e.message); }
+    };
+    ul.append(el("li", {}, `${r.created_at.slice(0, 19).replace("T", " ")} · ${r.case_id} · ${r.status} `, b, " ", del));
   });
 }
 

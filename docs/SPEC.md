@@ -50,7 +50,7 @@ Evidence rules injected into every prompt: only agreed facts + TV series; guesse
 ## 8. Interface (specified, not drawn)
 - **User flow:** open page -> charge sheet shown (editable form, default TRB-JS-001) -> Run -> progress per agent -> results page. Wrong paths: invalid sheet, provider error, timeout, partial failure, empty history.
 - **Information hierarchy:** (1) the three verdicts side by side, equal weight, no combined result; (2) each judge's main principle and reasons; (3) advocate arguments (collapsed by default); (4) run details.
-- **Interaction model:** Run, Re-run, expand/collapse, open past run. No extra controls.
+- **Interaction model:** Run, Re-run, expand/collapse, open past run, delete past run (added 2026-12-21 at the owner's request; asks for confirmation, permanent). No other controls.
 - **Feedback:** per-agent status (waiting / running / done / failed); a failed agent shows a red FAILED box with the reason, never a verdict; empty history says so; slow runs show elapsed time.
 - A visible note: "The verdicts are not merged. The final judgment is yours."
 

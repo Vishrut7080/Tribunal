@@ -37,6 +37,11 @@ class Store:
             r = c.execute("SELECT * FROM runs WHERE id=?", (rid,)).fetchone()
         return self._row(r) if r else None
 
+    def delete(self, rid):
+        """Returns True if a run was deleted. Permanent."""
+        with self._conn() as c:
+            return c.execute("DELETE FROM runs WHERE id=?", (rid,)).rowcount > 0
+
     def list(self):
         with self._conn() as c:
             rows = c.execute("SELECT * FROM runs ORDER BY created_at DESC LIMIT 50").fetchall()
