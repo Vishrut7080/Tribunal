@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tribunal</title>
+<style>
+  :root { --ink:#1b1f24; --muted:#5b6570; --line:#d6dbe0; --bg:#f6f7f8; --card:#fff; --bad:#b3261e; --badbg:#fdecea; --ok:#1d6b3a; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:16px/1.5 system-ui, sans-serif; color:var(--ink); background:var(--bg); }
+  main { max-width:1100px; margin:0 auto; padding:24px 16px 64px; }
+  h1 { margin:0 0 4px; font-size:28px; }
+  h2 { font-size:20px; margin:32px 0 12px; }
+  .sub { color:var(--muted); margin:0 0 20px; }
+  textarea { width:100%; min-height:220px; font:13px/1.4 ui-monospace, monospace; padding:10px; border:1px solid var(--line); border-radius:6px; }
+  button { font:inherit; padding:10px 20px; border-radius:6px; border:1px solid var(--ink); background:var(--ink); color:#fff; cursor:pointer; }
+  button:disabled { opacity:.5; cursor:not-allowed; }
+  .row { display:flex; gap:12px; align-items:center; flex-wrap:wrap; margin-top:12px; }
+  .msg { padding:10px 14px; border-radius:6px; margin-top:12px; }
+  .msg.err { background:var(--badbg); color:var(--bad); border:1px solid var(--bad); }
+  .progress { display:grid; grid-template-columns:repeat(auto-fill,minmax(210px,1fr)); gap:8px; margin-top:12px; }
+  .pill { border:1px solid var(--line); background:var(--card); border-radius:6px; padding:6px 10px; font-size:14px; }
+  .pill b { text-transform:uppercase; font-size:12px; margin-left:6px; }
+  .pill.failed { border-color:var(--bad); color:var(--bad); background:var(--badbg); }
+  .pill.done b { color:var(--ok); }
+  .notice { font-weight:600; margin:0 0 12px; }
+  .verdicts { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; }
+  @media (max-width:800px) { .verdicts { grid-template-columns:1fr; } }
+  .judge { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:16px; }
+  .judge h3 { margin:0; font-size:16px; }
+  .judge .school { color:var(--muted); font-size:13px; margin-bottom:8px; }
+  .verdict { font-size:24px; font-weight:800; margin:6px 0 10px; }
+  .failbox { border:2px solid var(--bad); background:var(--badbg); color:var(--bad); border-radius:6px; padding:12px; }
+  .failbox strong { display:block; font-size:22px; }
+  .label { font-size:12px; text-transform:uppercase; color:var(--muted); margin-top:12px; }
+  .judge ul { margin:4px 0; padding-left:20px; }
+  details { background:var(--card); border:1px solid var(--line); border-radius:6px; padding:8px 12px; margin-top:8px; }
+  summary { cursor:pointer; font-weight:600; }
+  .hist button { background:#fff; color:var(--ink); border-color:var(--line); padding:4px 10px; }
+  .hist li { margin:6px 0; }
+  .small { color:var(--muted); font-size:13px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Tribunal</h1>
+  <p class="sub">A charge sheet goes to four advocates and three judges. Each judge rules alone.</p>
+
+  <section aria-label="Charge sheet">
+    <h2>1. Charge sheet</h2>
+    <p class="small">JSON, in the agreed format. The default is case TRB-JS-001: was Jon Snow justified in killing Daenerys Targaryen?</p>
+    <textarea id="sheet" spellcheck="false" aria-label="Charge sheet JSON"></textarea>
+    <div class="row">
+      <button id="run">Run tribunal</button>
+      <span id="elapsed" class="small"></span>
+    </div>
+    <div id="error" class="msg err" hidden role="alert"></div>
+  </section>
+
+  <section id="progressSection" hidden aria-label="Progress">
+    <h2>2. Progress</h2>
+    <div id="progress" class="progress"></div>
+  </section>
+
+  <section id="resultSection" hidden aria-label="Results">
+    <h2>3. Verdicts</h2>
+    <p class="notice">The verdicts are not merged. The final judgment is yours.</p>
+    <div id="runBanner"></div>
+    <div id="verdicts" class="verdicts"></div>
+    <h2>Advocate arguments</h2>
+    <div id="advocates"></div>
+    <h2>Run details</h2>
+    <p id="details" class="small"></p>
+  </section>
+
+  <section aria-label="History">
+    <h2>Past runs</h2>
+    <ul id="history" class="hist"></ul>
+  </section>
+</main>
+
+<script>
+const ADV = {jon:["Jon Snow","Defence"], tyrion:["Tyrion Lannister","Defence"],
+             daenerys:["Daenerys Targaryen","Prosecution"], grey_worm:["Grey Worm","Prosecution"]};
+const JUD = {judge_a:["Judge A","Duty and Right"], judge_b:["Judge B","Harm and Liberty"],
+             judge_c:["Judge C","Power and Responsibility"]};
+const $ = id => document.getElementById(id);
+let timer = null, started = 0, currentId = null;
+
+// All model text is inserted as plain text nodes.
+function el(tag, props = {}, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(props)) k === "class" ? e.className = v : e[k] = v;
+  for (const kid of kids) e.append(kid);
+  return e;
+}
+const para = (cls, text) => el("div", {class: cls}, text);
+function showError(t) { const b = $("error"); b.textContent = t || ""; b.hidden = !t; }
+
+async function api(path, opts) {
+  const r = await fetch(path, opts);
+  let body = null; try { body = await r.json(); } catch (e) {}
+  if (!r.ok) throw new Error((body && body.detail) ? (typeof body.detail === "string" ? body.detail : JSON.stringify(body.detail)) : `HTTP ${r.status}`);
+  return body;
+}
+
+function renderProgress(state) {
+  const box = $("progress"); box.replaceChildren();
+  for (const [grp, names] of [["advocates", ADV], ["judges", JUD]])
+    for (const id in names) {
+      const s = state[grp][id].status;
+      const p = el("div", {class: "pill " + s}, names[id][0]);
+      p.append(el("b", {}, s.replace("_", " ")));
+      box.append(p);
+    }
+}
+
+function list(items) { const ul = el("ul"); items.forEach(i => ul.append(el("li", {}, i))); return ul; }
+function stated(o) { return [para("label", "Strongest objection"), para("", o.stated), para("label", "Answer"), para("", o.answer)]; }
+
+function renderJudge(id, slot) {
+  const [name, school] = JUD[id];
+  const card = el("div", {class: "judge"}, el("h3", {}, name), para("school", school));
+  if (slot.status === "done") {
+    const o = slot.output;
+    card.append(para("verdict", o.verdict), para("label", "Main principle"), para("", o.main_principle),
+                para("label", "Reasons"));
+    const ul = el("ul");
+    o.reasons.forEach(r => ul.append(el("li", {}, r.reason + " (facts: " + r.facts.join("; ") + ")")));
+    card.append(ul, ...stated(o.strongest_objection), para("label", "Doubt that could flip the verdict"), para("", o.doubt));
+  } else if (slot.status === "failed") {
+    const f = el("div", {class: "failbox"}, el("strong", {}, "FAILED"), slot.error || "no reason recorded");
+    card.append(f);
+  } else if (slot.status === "not_run") {
+    card.append(el("div", {class: "failbox"}, el("strong", {}, "NOT RUN"), "This judge did not run because the run failed earlier."));
+  } else {
+    card.append(para("small", "Status: " + slot.status));
+  }
+  return card;
+}
+
+function renderAdvocate(id, slot) {
+  const [name, side] = ADV[id];
+  const d = el("details", {}, el("summary", {}, `${name} (${side})`));
+  if (slot.status === "done") {
+    const o = slot.output;
+    d.append(para("label", "Position"), para("", o.position), para("label", "Points"));
+    const ul = el("ul");
+    o.points.forEach(p => ul.append(el("li", {}, p.point + " (facts: " + p.facts.join("; ") + ")")));
+    d.append(ul, ...stated(o.strongest_against).map((n, i) => { if (i === 0) n.textContent = "Strongest point against"; return n; }),
+             para("label", "Doubt"), para("", o.doubt), para("label", "Closing"), para("", o.closing));
+  } else if (slot.status === "failed") {
+    d.append(el("div", {class: "failbox"}, el("strong", {}, "FAILED"), slot.error || ""));
+  } else d.append(para("small", "Status: " + slot.status));
+  return d;
+}
+
+function renderRun(run) {
+  const st = run.state;
+  renderProgress(st);
+  $("resultSection").hidden = false;
+  const banner = $("runBanner"); banner.replaceChildren();
+  if (st.status === "FAILED" || st.status === "PARTIAL")
+    banner.append(el("div", {class: "msg err"}, `Run ${st.status}: ${st.error || "see below"}`));
+  const v = $("verdicts"); v.replaceChildren();
+  for (const id in JUD) v.append(renderJudge(id, st.judges[id]));
+  const a = $("advocates"); a.replaceChildren();
+  for (const id in ADV) a.append(renderAdvocate(id, st.advocates[id]));
+  $("details").textContent = `Run ${run.id} · case ${run.case_id} · model ${run.model || "unknown"} · ${run.created_at} · status ${st.status}`;
+}
+
+function stopTimer() { if (timer) clearInterval(timer); timer = null; }
+function startTimer() {
+  started = Date.now(); stopTimer();
+  timer = setInterval(() => $("elapsed").textContent = `Running… ${Math.round((Date.now() - started) / 1000)} s`, 500);
+}
+
+async function poll(id) {
+  currentId = id;
+  for (;;) {
+    let run;
+    try { run = await api("/api/runs/" + id); }
+    catch (e) { showError("Lost contact with the server: " + e.message); break; }
+    if (currentId !== id) return;
+    renderRun(run);
+    if (run.state.status !== "running") {
+      stopTimer(); $("elapsed").textContent = `Finished: ${run.state.status}`; break;
+    }
+    await new Promise(r => setTimeout(r, 1500));
+  }
+  stopTimer(); $("run").disabled = false; loadHistory();
+}
+
+async function run() {
+  showError("");
+  let sheet;
+  try { sheet = JSON.parse($("sheet").value); }
+  catch (e) { return showError("The charge sheet is not valid JSON: " + e.message); }
+  $("run").disabled = true; $("progressSection").hidden = false; $("resultSection").hidden = true;
+  startTimer();
+  try {
+    const r = await api("/api/runs", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(sheet)});
+    await poll(r.id);
+  } catch (e) {
+    stopTimer(); $("elapsed").textContent = ""; $("progressSection").hidden = true;
+    $("run").disabled = false; showError(e.message);
+  }
+}
+
+async function loadHistory() {
+  const ul = $("history"); ul.replaceChildren();
+  let runs = [];
+  try { runs = await api("/api/runs"); } catch (e) { ul.append(el("li", {}, "Could not load past runs: " + e.message)); return; }
+  if (!runs.length) { ul.append(el("li", {class: "small"}, "No runs yet.")); return; }
+  runs.forEach(r => {
+    const b = el("button", {}, "Open");
+    b.onclick = async () => { showError(""); stopTimer(); $("elapsed").textContent = "";
+      $("progressSection").hidden = false;
+      try { currentId = r.id; renderRun(await api("/api/runs/" + r.id)); } catch (e) { showError(e.message); } };
+    ul.append(el("li", {}, `${r.created_at.slice(0, 19).replace("T", " ")} · ${r.case_id} · ${r.status} `, b));
+  });
+}
+
+(async function init() {
+  $("run").onclick = run;
+  try { $("sheet").value = JSON.stringify(await api("/api/charge-sheet"), null, 2); }
+  catch (e) { showError("Could not load the default charge sheet: " + e.message); }
+  loadHistory();
+})();
+</script>
+</body>
+</html>

@@ -58,3 +58,10 @@ def test_forced_provider_failure_shows_as_failed(tmp_path, sheet):
 
 def test_unknown_run_404(tmp_path):
     assert make(tmp_path).get("/api/runs/nope").status_code == 404
+
+
+def test_front_end_served_and_states_not_merged(tmp_path):
+    r = make(tmp_path).get("/")
+    assert r.status_code == 200
+    assert "The verdicts are not merged. The final judgment is yours." in r.text
+    assert "innerHTML" not in r.text  # model text is only inserted as text
