@@ -1,0 +1,69 @@
+"""FastAPI app. API under /api; static front end (when present) at /."""
+import copy
+import os
+from pathlib import Path
+
+from dotenv import load_dotenv
+from fastapi import BackgroundTasks, FastAPI, HTTPException
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
+
+from . import prompts
+from .db import Store
+from .llm import LLMError, client_from_env
+from .runner import new_state, run_tribunal
+from .schemas import ValidationFailure, validate_charge_sheet
+
+STATIC = Path(__file__).resolve().parents[2] / "static"
+
+
+def create_app(client_factory=None, db_path=None):
+    load_dotenv()
+    store = Store(db_path or os.environ.get("TRIBUNAL_DB", "tribunal.db"))
+    make_client = client_factory or client_from_env
+    app = FastAPI(title="Tribunal")
+
+    @app.get("/api/charge-sheet")
+    def default_sheet():
+        return prompts.load_default_sheet()
+
+    @app.post("/api/runs", status_code=202)
+    def start_run(sheet: dict, background: BackgroundTasks):
+        try:
+            validate_charge_sheet(sheet)
+        except ValidationFailure as e:  # visible error, nothing is run
+            raise HTTPException(422, f"invalid charge sheet: {e}")
+        try:
+            client = make_client()
+        except LLMError as e:
+            raise HTTPException(503, f"LLM provider not configured: {e}")
+        state = new_state()
+        rid = store.create(sheet, state, getattr(client, "model", ""))
+
+        def work():
+            try:
+                run_tribunal(copy.deepcopy(sheet), client, state, lambda s: store.save_state(rid, s))
+            except Exception as e:  # last resort: record as FAILED, never as a result
+                state.update(status="FAILED", error=f"run crashed: {type(e).__name__}: {e}")
+                store.save_state(rid, state)
+
+        background.add_task(work)
+        return {"id": rid}
+
+    @app.get("/api/runs")
+    def list_runs():
+        return store.list()
+
+    @app.get("/api/runs/{rid}")
+    def get_run(rid: str):
+        r = store.get(rid)
+        if not r:
+            raise HTTPException(404, "run not found")
+        return r
+
+    if STATIC.exists():
+        @app.get("/")
+        def index():
+            return FileResponse(STATIC / "index.html")
+        app.mount("/static", StaticFiles(directory=STATIC), name="static")
+    return app

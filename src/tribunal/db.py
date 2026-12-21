@@ -1,0 +1,49 @@
+"""SQLite storage for runs. One short-lived connection per call (thread safe)."""
+import json
+import sqlite3
+import uuid
+from datetime import datetime, timezone
+
+SCHEMA = """CREATE TABLE IF NOT EXISTS runs (
+  id TEXT PRIMARY KEY, case_id TEXT, created_at TEXT, model TEXT,
+  sheet TEXT NOT NULL, state TEXT NOT NULL)"""
+
+
+class Store:
+    def __init__(self, path):
+        self.path = str(path)
+        with self._conn() as c:
+            c.execute(SCHEMA)
+
+    def _conn(self):
+        c = sqlite3.connect(self.path, timeout=30)
+        c.row_factory = sqlite3.Row
+        return c
+
+    def create(self, sheet, state, model=""):
+        rid = uuid.uuid4().hex[:12]
+        with self._conn() as c:
+            c.execute("INSERT INTO runs VALUES (?,?,?,?,?,?)",
+                      (rid, sheet.get("case_id", ""), datetime.now(timezone.utc).isoformat(),
+                       model, json.dumps(sheet), json.dumps(state)))
+        return rid
+
+    def save_state(self, rid, state):
+        with self._conn() as c:
+            c.execute("UPDATE runs SET state=? WHERE id=?", (json.dumps(state), rid))
+
+    def get(self, rid):
+        with self._conn() as c:
+            r = c.execute("SELECT * FROM runs WHERE id=?", (rid,)).fetchone()
+        return self._row(r) if r else None
+
+    def list(self):
+        with self._conn() as c:
+            rows = c.execute("SELECT * FROM runs ORDER BY created_at DESC LIMIT 50").fetchall()
+        return [{"id": r["id"], "case_id": r["case_id"], "created_at": r["created_at"],
+                 "status": json.loads(r["state"])["status"]} for r in rows]
+
+    @staticmethod
+    def _row(r):
+        return {"id": r["id"], "case_id": r["case_id"], "created_at": r["created_at"],
+                "model": r["model"], "sheet": json.loads(r["sheet"]), "state": json.loads(r["state"])}

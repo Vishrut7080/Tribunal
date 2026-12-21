@@ -1,0 +1,100 @@
+"""Run protocol (SPEC section 7).
+Statuses per agent: waiting | running | done | failed | not_run.
+Run status: running | COMPLETE | PARTIAL | FAILED. A failure is never turned into a verdict."""
+import threading
+from concurrent.futures import ThreadPoolExecutor
+
+from . import prompts
+from .llm import LLMError
+from .schemas import (ValidationFailure, parse_json, validate_advocate,
+                      validate_charge_sheet, validate_judge)
+
+
+def new_state():
+    return {"status": "running",
+            "advocates": {a: {"status": "waiting"} for a in prompts.ADVOCATES},
+            "judges": {j: {"status": "waiting"} for j in prompts.JUDGES},
+            "error": None}
+
+
+def _call(client, system, user, validate):
+    """One call plus one retry, only on a format failure (SPEC 7.3). Provider errors fail at once."""
+    last = None
+    for _ in range(2):
+        text = client.complete(system, user)  # LLMError propagates
+        try:
+            return validate(parse_json(text)), None
+        except ValidationFailure as e:
+            last = str(e)
+    return None, f"format failure after retry: {last}"
+
+
+def _run_agent(slot, client, system, user, validate, lock, emit):
+    with lock:
+        slot["status"] = "running"; emit()
+    try:
+        out, err = _call(client, system, user, validate)
+    except LLMError as e:
+        out, err = None, f"provider error: {e}"
+    except Exception as e:  # never let a bug become a silent result
+        out, err = None, f"unexpected error: {type(e).__name__}: {e}"
+    with lock:
+        if err:
+            slot.update(status="failed", error=err)
+        else:
+            slot.update(status="done", output=out)
+        emit()
+    return out
+
+
+def run_tribunal(sheet, client, state=None, on_update=None):
+    state = state or new_state()
+    lock = threading.Lock()
+
+    def emit():
+        if on_update:
+            on_update(state)
+
+    try:
+        validate_charge_sheet(sheet)
+    except ValidationFailure as e:
+        state.update(status="FAILED", error=f"invalid charge sheet: {e}")
+        for grp in ("advocates", "judges"):
+            for s in state[grp].values():
+                s["status"] = "not_run"
+        emit()
+        return state
+
+    # 1. advocates: independent calls, same charge sheet, no sight of each other
+    def adv(aid):
+        system, user = prompts.advocate_prompt(aid, sheet)
+        return _run_agent(state["advocates"][aid], client, system, user, validate_advocate, lock, emit)
+
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        results = dict(zip(prompts.ADVOCATES, pool.map(adv, prompts.ADVOCATES)))
+
+    failed = [a for a, o in results.items() if o is None]
+    if failed:  # SPEC 7.4: never run judges on partial input
+        with lock:
+            state["status"] = "FAILED"
+            state["error"] = "advocate(s) failed: " + ", ".join(failed) + "; judges were not run"
+            for s in state["judges"].values():
+                s["status"] = "not_run"
+            emit()
+        return state
+
+    # 2. judges: independent calls, each gets only the charge sheet and the 4 arguments
+    def jud(jid):
+        system, user = prompts.judge_prompt(jid, sheet, results)
+        return _run_agent(state["judges"][jid], client, system, user, validate_judge, lock, emit)
+
+    with ThreadPoolExecutor(max_workers=3) as pool:
+        outs = list(pool.map(jud, prompts.JUDGES))
+
+    done = sum(o is not None for o in outs)
+    with lock:
+        state["status"] = "COMPLETE" if done == len(outs) else ("PARTIAL" if done else "FAILED")
+        if done != len(outs):
+            state["error"] = f"{len(outs) - done} of {len(outs)} judge(s) failed"
+        emit()
+    return state
