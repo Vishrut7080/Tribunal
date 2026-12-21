@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: tribunal
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn --app-dir src tribunal.app:create_app --factory --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/charge-sheet
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.9
+      - key: OPENROUTER_API_KEY
+        sync: false   # set in the Render dashboard, never in git
+      - key: TRIBUNAL_MODEL
+        value: openai/gpt-4o-mini
+      - key: TRIBUNAL_DB
+        value: /tmp/tribunal.db
