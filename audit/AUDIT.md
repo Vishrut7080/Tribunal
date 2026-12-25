@@ -31,3 +31,11 @@ Decisions, actions and checks, newest last.
 - Rules kept: no text is inserted as HTML; red only on failures; the three judges have equal weight; the atmosphere follows run state only, never a verdict; no show logos, sigils or likenesses.
 - Checks: jsdom smoke test on 3 scenarios (V1 complete, V2 complete, V1 with a failed judge): 7 figures, statuses follow the run, V2 shows 7 accents, gate opens and finishes, no script errors. 59 pytest tests pass. A simulated-run preview page was made (`_preview/`, git-ignored).
 - Not checked: nothing was seen in a real browser by the assistant. The user should hard-refresh (Ctrl+Shift+R) and look.
+
+## 2026-12-25 - Rotatable 360-degree hall and a livelier page
+
+- Request (user): the hall was too static and could only be turned a little; make it dynamic and rotatable, and make the rest of the page livelier too.
+- Change (`static/index.html` only): the hall is now a full room with four walls, a floor, a ceiling and a dais. Drag turns it through 360 degrees and tilts it, with inertia; the wheel, the +/- buttons and the keyboard (arrows, +/-, Home) zoom and turn; "Auto-turn" and "Reset view" buttons; clicking a figure turns the room to face it. The figures always face the viewer. They breathe, speak while running, ripple when done and flicker when failed. A brazier burns higher during a run, and embers drift up through the room. Walls have swaying banners, flickering torches and moonlit windows.
+- The rest of the page: sections slide in as they scroll into view, headings draw an underline, verdict cards rise once each, cards and banners lift on hover, the Run button glows.
+- Rules kept: no text is inserted as HTML; red only on failures; the three judges have equal weight; motion follows run state only, never a verdict; reduced-motion turns the animations and the auto-turn off.
+- Checks: JS syntax check; jsdom smoke test (3 run scenarios: figures, statuses, V2 accents, moods) with no script errors; a drag/key/zoom/click test of the controls; 59 pytest tests pass; the projection of figures and walls was checked numerically. Not seen in a real browser by the assistant.
