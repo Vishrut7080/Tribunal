@@ -28,6 +28,7 @@ class FakeClient:
 
     def __init__(self, overrides=None):
         self.calls = []  # (agent_id, system, user)
+        self.models = {}  # agent_id -> list of models it was called with
         self.overrides = overrides or {}
 
     def agent_of(self, system):
@@ -36,9 +37,10 @@ class FakeClient:
                 return a
         raise AssertionError("unknown agent prompt")
 
-    def complete(self, system, user):
+    def complete(self, system, user, model=None):
         a = self.agent_of(system)
         self.calls.append((a, system, user))
+        self.models.setdefault(a, []).append(model)
         if a in self.overrides:
             v = self.overrides[a]
             if isinstance(v, Exception):

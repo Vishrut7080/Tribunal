@@ -10,18 +10,20 @@ from .schemas import (ValidationFailure, parse_json, validate_advocate,
                       validate_charge_sheet, validate_judge)
 
 
-def new_state():
-    return {"status": "running",
-            "advocates": {a: {"status": "waiting"} for a in prompts.ADVOCATES},
-            "judges": {j: {"status": "waiting"} for j in prompts.JUDGES},
+def new_state(version=1, models=None):
+    """models: {participant_id: model_id}; recorded on every participant slot."""
+    models = models or {}
+    return {"status": "running", "version": version,
+            "advocates": {a: {"status": "waiting", "model": models.get(a, "")} for a in prompts.ADVOCATES},
+            "judges": {j: {"status": "waiting", "model": models.get(j, "")} for j in prompts.JUDGES},
             "error": None}
 
 
-def _call(client, system, user, validate):
+def _call(client, system, user, validate, model):
     """One call plus one retry, only on a format failure (SPEC 7.3). Provider errors fail at once."""
     last = None
     for _ in range(2):
-        text = client.complete(system, user)  # LLMError propagates
+        text = client.complete(system, user, model)  # LLMError propagates
         try:
             return validate(parse_json(text)), None
         except ValidationFailure as e:
@@ -33,7 +35,7 @@ def _run_agent(slot, client, system, user, validate, lock, emit):
     with lock:
         slot["status"] = "running"; emit()
     try:
-        out, err = _call(client, system, user, validate)
+        out, err = _call(client, system, user, validate, slot.get("model") or None)
     except LLMError as e:
         out, err = None, f"provider error: {e}"
     except Exception as e:  # never let a bug become a silent result
@@ -47,8 +49,11 @@ def _run_agent(slot, client, system, user, validate, lock, emit):
     return out
 
 
-def run_tribunal(sheet, client, state=None, on_update=None):
-    state = state or new_state()
+def run_tribunal(sheet, client, models=None, state=None, on_update=None, version=1):
+    """models: {participant_id: model_id}. Default: the client's own model for all 7 (version 1)."""
+    if models is None:
+        models = {p: getattr(client, "model", "") for p in prompts.ADVOCATES + prompts.JUDGES}
+    state = state or new_state(version, models)
     lock = threading.Lock()
 
     def emit():

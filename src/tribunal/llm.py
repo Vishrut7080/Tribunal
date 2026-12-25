@@ -17,8 +17,8 @@ class OpenRouterClient:
             raise LLMError("OPENROUTER_API_KEY is not set")
         self.api_key, self.model, self.timeout = api_key, model, timeout
 
-    def complete(self, system, user):
-        body = {"model": self.model,
+    def complete(self, system, user, model=None):
+        body = {"model": model or self.model,
                 "messages": [{"role": "system", "content": system},
                              {"role": "user", "content": user}]}
         try:

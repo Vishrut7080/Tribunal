@@ -86,3 +86,41 @@ def test_delete_only_removes_that_run(tmp_path, sheet):
     b = api.post("/api/runs", json=sheet).json()["id"]; wait(api, b)
     api.delete(f"/api/runs/{a}")
     assert [r["id"] for r in api.get("/api/runs").json()] == [b]
+
+
+def test_version_defaults_to_1_and_records_models(tmp_path, sheet, monkeypatch):
+    monkeypatch.setenv("TRIBUNAL_MODEL", "x/one")
+    api = make(tmp_path)
+    run = wait(api, api.post("/api/runs", json=sheet).json()["id"])
+    st = run["state"]
+    assert st["version"] == 1 and st["status"] == "COMPLETE"
+    assert {s["model"] for g in ("advocates", "judges") for s in st[g].values()} == {"x/one"}
+    assert api.get("/api/runs").json()[0]["version"] == 1
+
+
+def test_v2_runs_with_seven_models(tmp_path, sheet, monkeypatch):
+    import json as _j
+    from test_models import SEVEN
+    monkeypatch.setenv("TRIBUNAL_MODELS_V2", _j.dumps(SEVEN))
+    c = FakeClient(); api = make(tmp_path, c)
+    run = wait(api, api.post("/api/runs?version=2", json=sheet).json()["id"])
+    st = run["state"]
+    assert st["version"] == 2 and st["status"] == "COMPLETE"
+    assert len({s["model"] for g in ("advocates", "judges") for s in st[g].values()}) == 7
+    assert len({m for ms in c.models.values() for m in ms}) == 7
+
+
+def test_v2_not_configured_is_visible_503_and_nothing_stored(tmp_path, sheet, monkeypatch):
+    monkeypatch.delenv("TRIBUNAL_MODELS_V2", raising=False)
+    import tribunal.models as M
+    monkeypatch.setattr(M.resolve_models, "__defaults__", (None, tmp_path / "none.json"))
+    api = make(tmp_path)
+    r = api.post("/api/runs?version=2", json=sheet)
+    assert r.status_code == 503 and "not configured" in r.json()["detail"]
+    assert api.get("/api/runs").json() == []
+
+
+def test_bad_version_is_422(tmp_path, sheet):
+    api = make(tmp_path)
+    assert api.post("/api/runs?version=3", json=sheet).status_code == 422
+    assert api.get("/api/runs").json() == []

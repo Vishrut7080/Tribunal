@@ -61,9 +61,19 @@ Evidence rules injected into every prompt: only agreed facts + TV series; guesse
 4. Three verdicts shown side by side, never combined (UI check).
 5. A failed run is shown as a failure, never as a verdict (test with forced provider error).
 6. App deployed on Render; repo public with audit trail.
+7. Both versions run in the same deployed app. Version 1 uses one model for all 7 participants; version 2 uses 7 different models; each result shows the model that played it (tests inspect the model passed to each call).
 
 ## 10. Verification plan
 Unit tests: schema validation, 120-word limit, verdict enum, judge isolation (no other judge text in prompt), failure path. Manual: run the default case end to end on the deployed URL; force a failure and confirm it shows as FAILED.
 
 ## 11. Checkpoints
 22.12 12:00: this spec, `AGENTS.md`, repo with first commits. 24.12 23:59: public repo with audit trail, deployed app.
+
+## 12. Versions (added 2026-12-24 after the professor's email)
+Both versions live in the same repository and the same deployed app; everything else is identical.
+- **Version 1:** one LLM plays all 7 participants (4 advocates, 3 judges). Model from `TRIBUNAL_MODEL`.
+- **Version 2:** each participant is played by a different LLM, 7 in total. Mapping from `TRIBUNAL_MODELS_V2` (JSON) or `data/models_v2.json`; see `data/models_v2.example.json`.
+- Version 2 config is validated in code: exactly the 7 participants, non-empty model ids, 7 different models (`vendor/name` and `vendor/name:free` count as the same model; case is ignored). A bad or missing config is a visible error (HTTP 503) and nothing is run. There is no fallback to version 1.
+- The user chooses the version on the page (Version 1 is the default). `POST /api/runs?version=1|2`; any other value is HTTP 422.
+- Every participant's model is recorded in the run and shown next to its output, so the reader sees who played whom.
+- Rationale (Session 8): one model in three judges shares one blind spot; different models genuinely disagree, and the disagreement is the signal.

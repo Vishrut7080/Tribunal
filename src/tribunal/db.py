@@ -46,7 +46,8 @@ class Store:
         with self._conn() as c:
             rows = c.execute("SELECT * FROM runs ORDER BY created_at DESC LIMIT 50").fetchall()
         return [{"id": r["id"], "case_id": r["case_id"], "created_at": r["created_at"],
-                 "status": json.loads(r["state"])["status"]} for r in rows]
+                 "status": json.loads(r["state"])["status"],
+                 "version": json.loads(r["state"]).get("version", 1)} for r in rows]
 
     @staticmethod
     def _row(r):

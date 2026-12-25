@@ -11,6 +11,7 @@ from fastapi.staticfiles import StaticFiles
 from . import prompts
 from .db import Store
 from .llm import LLMError, client_from_env
+from .models import ConfigError, normalise_version, resolve_models
 from .runner import new_state, run_tribunal
 from .schemas import ValidationFailure, validate_charge_sheet
 
@@ -28,21 +29,29 @@ def create_app(client_factory=None, db_path=None):
         return prompts.load_default_sheet()
 
     @app.post("/api/runs", status_code=202)
-    def start_run(sheet: dict, background: BackgroundTasks):
+    def start_run(sheet: dict, background: BackgroundTasks, version: str = "1"):
         try:
             validate_charge_sheet(sheet)
         except ValidationFailure as e:  # visible error, nothing is run
             raise HTTPException(422, f"invalid charge sheet: {e}")
         try:
+            ver = normalise_version(version)
+        except ConfigError as e:
+            raise HTTPException(422, str(e))
+        try:
             client = make_client()
         except LLMError as e:
             raise HTTPException(503, f"LLM provider not configured: {e}")
-        state = new_state()
-        rid = store.create(sheet, state, getattr(client, "model", ""))
+        try:
+            models = resolve_models(ver)
+        except ConfigError as e:  # visible error, nothing is run, no fallback to version 1
+            raise HTTPException(503, str(e))
+        state = new_state(ver, models)
+        rid = store.create(sheet, state, models["jon"] if ver == 1 else "7 different models")
 
         def work():
             try:
-                run_tribunal(copy.deepcopy(sheet), client, state, lambda s: store.save_state(rid, s))
+                run_tribunal(copy.deepcopy(sheet), client, models, state, lambda s: store.save_state(rid, s), ver)
             except Exception as e:  # last resort: record as FAILED, never as a result
                 state.update(status="FAILED", error=f"run crashed: {type(e).__name__}: {e}")
                 store.save_state(rid, state)
