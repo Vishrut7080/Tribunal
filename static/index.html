@@ -38,14 +38,7 @@
   .row { display:flex; gap:12px; align-items:center; flex-wrap:wrap; margin-top:14px; }
   .msg { padding:10px 14px; border-radius:4px; margin-top:12px; }
   .msg.err { background:var(--badbg); color:var(--bad); border:1px solid var(--badline); }
-  .progress { display:grid; grid-template-columns:repeat(auto-fill,minmax(210px,1fr)); gap:8px; margin-top:12px; }
-  .pill { border:1px solid var(--line); background:var(--card); border-radius:4px; padding:6px 10px; font-size:14px; }
-  .pill b { text-transform:uppercase; letter-spacing:1px; font-size:11px; margin-left:6px; color:var(--muted); }
-  .pill.running { border-color:var(--ember); box-shadow:0 0 10px rgba(232,145,63,.3); }
-  .pill.running b { color:var(--ember); }
-  .pill.done b { color:var(--gold); }
-  .pill.failed { border-color:var(--badline); color:var(--bad); background:var(--badbg); }
-  .pill.failed b { color:var(--bad); }
+  .progress { display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:12px; margin-top:14px; }
   .notice { font-weight:700; margin:0 0 14px; padding:10px 14px; border-left:4px solid var(--gold); background:var(--card); font-style:italic; }
   .verdicts { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; }
   @media (max-width:800px) { .verdicts { grid-template-columns:1fr; } h1 { font-size:30px; letter-spacing:4px; } }
@@ -77,11 +70,79 @@
   .versions legend { font:700 12px var(--serif); letter-spacing:1.5px; text-transform:uppercase; color:var(--gold); padding:0 6px; }
   .versions label { display:block; margin:4px 0; }
   .model { font:12px ui-monospace, Consolas, monospace; color:var(--muted); overflow-wrap:anywhere; }
+
+  /* ---- atmosphere: reacts to the RUN STATE (idle / running / complete / ash), never to a verdict ---- */
+  body { --glow:#d1a954; }
+  #glow { position:fixed; inset:0; z-index:-1; pointer-events:none; background-color:var(--glow); opacity:.10;
+          -webkit-mask-image:radial-gradient(ellipse at 50% 0%, #000, transparent 70%);
+          mask-image:radial-gradient(ellipse at 50% 0%, #000, transparent 70%); transition:background-color 1.6s; }
+  #embers { position:fixed; inset:0; z-index:-1; pointer-events:none; }
+  h1 { text-shadow:0 0 20px var(--glow), 0 2px 0 #000; transition:text-shadow 1.2s; animation:torch 4s ease-in-out infinite; }
+  body.mood-running h1 { animation-duration:1.3s; }
+  @keyframes torch { 0%,100% { text-shadow:0 0 14px var(--glow), 0 2px 0 #000; } 45% { text-shadow:0 0 30px var(--glow), 0 2px 0 #000; } 70% { text-shadow:0 0 20px var(--glow), 0 2px 0 #000; } }
+  .throne { display:block; margin:0 auto 8px; height:88px; width:auto; opacity:.6; transition:filter 1.4s, opacity 1.4s; }
+  body.mood-running .throne { opacity:.85; filter:drop-shadow(0 0 8px rgba(232,145,63,.6)); }
+  body.mood-complete .throne { opacity:1; filter:drop-shadow(0 0 16px rgba(209,169,84,.9)); }
+  body.mood-ash .throne { opacity:.4; filter:grayscale(1); }
+  #dragon { position:fixed; top:56px; left:0; z-index:5; pointer-events:none; display:none;
+            filter:drop-shadow(0 0 8px rgba(232,145,63,.55)); }
+  #dragon svg { width:200px; height:auto; display:block; }
+  #dragon.fly { display:block; animation:fly 11s linear 1 forwards; }
+  #dragon.fly-loop { display:block; animation:fly 8s linear infinite; }
+  @keyframes fly { from { transform:translate(-240px,24px); } 25% { transform:translate(25vw,-6px); }
+                   60% { transform:translate(60vw,28px); } to { transform:translate(calc(100vw + 40px),0); } }
+
+  /* ---- progress: seven banners on the hall wall. Colours identify participants only. ---- */
+  .pill { position:relative; padding:10px 12px 28px; min-height:96px; font-size:14px; background:var(--accent,#d1a954);
+          clip-path:polygon(0 0,100% 0,100% calc(100% - 14px),50% 100%,0 calc(100% - 14px)); }
+  .pill::before { content:""; position:absolute; inset:2px; z-index:0; background:var(--card);
+          clip-path:polygon(0 0,100% 0,100% calc(100% - 14px),50% 100%,0 calc(100% - 14px)); }
+  .pill > * { position:relative; z-index:1; }
+  .pill .pname { display:block; font-weight:700; }
+  .pill b { display:block; text-transform:uppercase; letter-spacing:1px; font-size:11px; color:var(--muted); margin-top:2px; }
+  .pill.running { animation:pulse 1.3s ease-in-out infinite; }
+  .pill.running b { color:var(--ember); }
+  .pill.done b { color:var(--gold); }
+  .pill.failed { --accent:var(--badline); color:var(--bad); }
+  .pill.failed::before { background:var(--badbg); }
+  .pill.failed b { color:var(--bad); }
+  @keyframes pulse { 50% { filter:brightness(1.5); } }
+  @media (prefers-reduced-motion: reduce) {
+    #dragon { display:none !important; } h1, .pill.running { animation:none !important; }
+    .throne, #glow { transition:none; }
+  }
 </style>
 </head>
 <body>
+<div id="glow"></div>
+<canvas id="embers" aria-hidden="true"></canvas>
+<div id="dragon"><svg viewBox="-30 -60 280 190" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <g fill="#0e1015" stroke="#d1a954" stroke-width="1.6" stroke-linejoin="round">
+    <g transform="translate(112 56) scale(.82)" opacity=".7"><g>
+      <path d="M0 0 L-52 -84 L-48 -52 L-68 -62 L-58 -34 L-80 -40 L-50 -12 L-20 4 Z"/>
+      <animateTransform attributeName="transform" type="rotate" values="10;-22;10" dur=".9s" repeatCount="indefinite" begin="-.3s"/></g></g>
+    <path d="M4 102 C30 96 52 82 70 72 C90 62 112 58 132 56 C146 54 154 40 160 30 L176 22 L196 24 L202 31 L188 35 L176 37 C170 47 164 60 156 72 C140 84 112 84 92 84 C70 92 40 104 4 102 Z"/>
+    <path d="M178 22 L170 8 L186 20 Z"/>
+    <path d="M98 82 L92 100 L104 93 L110 82 Z"/><path d="M124 80 L122 98 L132 91 L136 79 Z"/>
+    <g transform="translate(124 58)"><g>
+      <path d="M0 0 L-52 -84 L-48 -52 L-68 -62 L-58 -34 L-80 -40 L-50 -12 L-20 4 Z"/>
+      <animateTransform attributeName="transform" type="rotate" values="12;-20;12" dur=".9s" repeatCount="indefinite"/></g></g>
+  </g>
+  <circle cx="186" cy="28" r="1.8" fill="#e8913f"/>
+</svg></div>
 <main>
   <header>
+    <svg class="throne" viewBox="0 0 160 210" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <g fill="#14171e" stroke="#d1a954" stroke-width="2" stroke-linejoin="round">
+    <path d="M34 190 L34 84 Q34 26 80 6 Q126 26 126 84 L126 190 Z"/>
+    <path d="M50 190 L50 90 Q50 44 80 28 Q110 44 110 90 L110 190 Z" fill="#0b0d12"/>
+    <rect x="16" y="112" width="24" height="68" rx="3"/><rect x="120" y="112" width="24" height="68" rx="3"/>
+    <rect x="28" y="150" width="104" height="22" rx="2"/>
+    <rect x="12" y="176" width="136" height="12"/><rect x="2" y="188" width="156" height="14"/>
+  </g>
+  <g stroke="#d1a954" stroke-width="1.2" fill="none" opacity=".6"><path d="M80 12 L80 40"/><path d="M62 70 L62 140"/><path d="M98 70 L98 140"/></g>
+  <path d="M80 2 L86 12 L80 22 L74 12 Z" fill="#d1a954"/>
+</svg>
     <h1>Tribunal</h1>
     <p class="sub">Four advocates argue. Three judges rule, each alone. The verdict is yours.</p>
   </header>
@@ -130,6 +191,8 @@ const ADV = {jon:["Jon Snow","Defence"], tyrion:["Tyrion Lannister","Defence"],
 const JUD = {judge_a:["Judge A","Duty and Right"], judge_b:["Judge B","Harm and Liberty"],
              judge_c:["Judge C","Power and Responsibility"]};
 const $ = id => document.getElementById(id);
+const ORDER = [...Object.keys(ADV), ...Object.keys(JUD)];
+const BANNER = ["#8fb0e6", "#73c4b8", "#c3a6e8", "#e0b36a", "#7fc6e0", "#d1b3e8", "#c9c28a"]; // identification only
 let timer = null, started = 0, currentId = null;
 const openAdv = new Set(); // advocate panels the user opened; survives re-renders
 
@@ -141,6 +204,66 @@ function el(tag, props = {}, ...kids) {
   return e;
 }
 const para = (cls, text) => el("div", {class: cls}, text);
+
+// ---- atmosphere: embers, torch glow, the dragon. Driven by run state only, never by a verdict. ----
+const MOODS = {
+  idle:     {glow: "#d1a954", n: 26, vy: -0.35, vx: 0.10, rgb: "232,145,63",  r: [1, 2.2]},
+  running:  {glow: "#e8913f", n: 70, vy: -1.10, vx: 0.30, rgb: "255,150,60",  r: [1, 3.0]},
+  complete: {glow: "#d1a954", n: 34, vy: -0.28, vx: 0.05, rgb: "230,190,100", r: [1, 2.4]},
+  ash:      {glow: "#8a909e", n: 48, vy:  0.45, vx: 0.12, rgb: "160,165,175", r: [1, 2.6]},
+};
+const reduceMotion = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+let mood = "idle", parts = [], W = 0, H = 0, raf = 0;
+const cv = $("embers"), ctx = cv.getContext ? cv.getContext("2d") : null;
+const dragon = $("dragon");
+
+function setMood(m) {
+  if (!MOODS[m]) m = "idle";
+  mood = m;
+  [...document.body.classList].filter(c => c.startsWith("mood-")).forEach(c => document.body.classList.remove(c));
+  document.body.classList.add("mood-" + m);
+  document.body.style.setProperty("--glow", MOODS[m].glow);
+}
+function spawn() {
+  const m = MOODS[mood];
+  return {x: Math.random() * W, y: m.vy < 0 ? H + 10 : -10, vx: (Math.random() - .5) * m.vx * 2,
+          vy: m.vy * (0.6 + Math.random() * 0.8), r: m.r[0] + Math.random() * (m.r[1] - m.r[0]),
+          a: .3 + Math.random() * .6, ph: Math.random() * 6.28};
+}
+function resize() { W = cv.width = window.innerWidth; H = cv.height = window.innerHeight; }
+function tick() {
+  ctx.clearRect(0, 0, W, H);
+  const m = MOODS[mood];
+  while (parts.length < m.n) parts.push(spawn());
+  if (parts.length > m.n) parts.length = m.n;
+  for (const p of parts) {
+    p.ph += 0.02; p.x += p.vx + Math.sin(p.ph) * 0.3; p.y += p.vy;
+    if (p.y < -12 || p.y > H + 12 || p.x < -12 || p.x > W + 12) Object.assign(p, spawn());
+    ctx.fillStyle = `rgba(${m.rgb},${p.a})`;
+    ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.283); ctx.fill();
+  }
+  raf = requestAnimationFrame(tick);
+}
+function startEmbers() { if (reduceMotion || !ctx || raf) return; resize(); raf = requestAnimationFrame(tick); }
+function stopEmbers() { if (raf) cancelAnimationFrame(raf); raf = 0; }
+
+function dragonOnce() { if (reduceMotion) return; dragon.classList.remove("fly", "fly-loop"); void dragon.offsetWidth; dragon.dataset.stop = ""; dragon.classList.add("fly"); }
+function dragonLoop() { if (reduceMotion) return; dragon.classList.remove("fly", "fly-loop"); void dragon.offsetWidth; dragon.dataset.stop = ""; dragon.classList.add("fly-loop"); }
+function dragonStop() { dragon.dataset.stop = "1"; }  // finishes the pass it is on, then leaves
+dragon.addEventListener("animationend", () => dragon.classList.remove("fly"));
+dragon.addEventListener("animationiteration", () => { if (dragon.dataset.stop === "1") dragon.classList.remove("fly-loop"); });
+
+function applyRunMood(status) {
+  const m = status === "running" ? "running" : status === "COMPLETE" ? "complete"
+          : (status === "FAILED" || status === "PARTIAL") ? "ash" : "idle";
+  if (m === mood) return;
+  const prev = mood; setMood(m);
+  if (m === "running") dragonLoop();
+  else { dragonStop(); if (m === "complete" && prev === "running") setTimeout(dragonOnce, 600); }
+}
+window.addEventListener("resize", () => { if (raf) resize(); });
+document.addEventListener("visibilitychange", () => document.hidden ? stopEmbers() : startEmbers());
+
 function showError(t) { const b = $("error"); b.textContent = t || ""; b.hidden = !t; }
 
 async function api(path, opts) {
@@ -155,7 +278,8 @@ function renderProgress(state) {
   for (const [grp, names] of [["advocates", ADV], ["judges", JUD]])
     for (const id in names) {
       const slot = state[grp][id], s = slot.status;
-      const p = el("div", {class: "pill " + s}, names[id][0]);
+      const p = el("div", {class: "pill " + s}, el("span", {class: "pname"}, names[id][0]));
+      p.style.setProperty("--accent", (state.version || 1) === 2 ? BANNER[ORDER.indexOf(id)] : "#d1a954");
       p.append(el("b", {}, s.replace("_", " ")));
       if (slot.model) p.append(el("div", {class: "model"}, slot.model));
       box.append(p);
@@ -208,6 +332,7 @@ function renderAdvocate(id, slot) {
 
 function renderRun(run) {
   const st = run.state;
+  applyRunMood(st.status);
   renderProgress(st);
   $("resultSection").hidden = false;
   const banner = $("runBanner"); banner.replaceChildren();
@@ -251,14 +376,14 @@ async function run() {
   try { sheet = JSON.parse($("sheet").value); }
   catch (e) { return showError("The charge sheet is not valid JSON: " + e.message); }
   $("run").disabled = true; $("progressSection").hidden = false; $("resultSection").hidden = true;
-  startTimer();
+  startTimer(); applyRunMood("running");
   try {
     const ver = document.querySelector('input[name="version"]:checked').value;
     const r = await api("/api/runs?version=" + ver, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(sheet)});
     await poll(r.id);
   } catch (e) {
     stopTimer(); $("elapsed").textContent = ""; $("progressSection").hidden = true;
-    $("run").disabled = false; showError(e.message);
+    $("run").disabled = false; showError(e.message); applyRunMood("idle");
   }
 }
 
@@ -280,6 +405,7 @@ async function loadHistory() {
         if (currentId === r.id) {
           currentId = null; stopTimer(); $("elapsed").textContent = "";
           $("progressSection").hidden = true; $("resultSection").hidden = true; $("run").disabled = false;
+          applyRunMood("idle");
         }
         showError(""); loadHistory();
       } catch (e) { showError("Could not delete the run: " + e.message); }
@@ -290,6 +416,7 @@ async function loadHistory() {
 
 (async function init() {
   $("run").onclick = run;
+  setMood("idle"); startEmbers(); dragonOnce();  // the dragon crosses the sky once when the page opens
   try { $("sheet").value = JSON.stringify(await api("/api/charge-sheet"), null, 2); }
   catch (e) { showError("Could not load the default charge sheet: " + e.message); }
   loadHistory();
