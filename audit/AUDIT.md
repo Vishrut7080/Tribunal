@@ -39,3 +39,13 @@ Decisions, actions and checks, newest last.
 - The rest of the page: sections slide in as they scroll into view, headings draw an underline, verdict cards rise once each, cards and banners lift on hover, the Run button glows.
 - Rules kept: no text is inserted as HTML; red only on failures; the three judges have equal weight; motion follows run state only, never a verdict; reduced-motion turns the animations and the auto-turn off.
 - Checks: JS syntax check; jsdom smoke test (3 run scenarios: figures, statuses, V2 accents, moods) with no script errors; a drag/key/zoom/click test of the controls; 59 pytest tests pass; the projection of figures and walls was checked numerically. Not seen in a real browser by the assistant.
+
+## 2026-12-26 - Game-style journey: map, character scenes, courtroom, doors, guided tour
+
+- Request (user): illustrated characters like the reference picture for all seven; bring the door back; name the characters; play like a game where you change maps to reach each character and finally the courtroom, where all are seen together; add instructions for first-time users.
+- Characters: seven original illustrated figures drawn in code (SVG), in a storybook style: Jon Snow "The Warden", Tyrion Lannister "The Counsellor", Daenerys Targaryen "The Claimant", Grey Worm "The Sentinel", Judge A "The Lawgiver", Judge B "The Balancer", Judge C "The Lantern-bearer". The names are the case's names (text on the name plates); the drawings are original archetypes with their own costumes and props, not copies of the reference picture or of the show's characters. Each has its own painted backdrop.
+- Journey: a map bar and a map of "The Road to the Courtroom" (8 stops); arrows and the left/right keys move between stops; each character scene shows name, side or school, the model playing them, a status chip, and what they said once the case has run (advocate: position and closing; judge: verdict and main principle, all judges drawn identically). The last stop is the courtroom (the 360-degree hall, now with the new characters): double-click a figure to visit its scene.
+- Doors: the gate now opens on every visit (Skip works); the doors also close and open when entering the courtroom.
+- Guided tour: 7 steps on the first visit (remembered in this browser), reopened any time with "How to play"; Esc closes it.
+- Rules kept: no text inserted as HTML; red only for failures; motion follows run state only; judges have equal weight; reduced-motion turns animation off.
+- Checks: JS syntax; jsdom tests of the map, travel, scenes with run states, tour and doors; drag/zoom controls; 3 run scenarios; 59 pytest tests pass; the characters and backdrops were rendered to images and looked at. Not seen in a real browser by the assistant.
