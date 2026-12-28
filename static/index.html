@@ -396,6 +396,7 @@
   @keyframes hlpulse { 50% { outline-color:var(--ember); box-shadow:0 0 28px rgba(232,145,63,.45); } }
   @media (prefers-reduced-motion: reduce) { .scene.in-r, .scene.in-l, .world.arrive .viewport, .hero, .fxlayer .p, .dialog .say, .tour-card, .tour-hl, .node.here::before { animation:none !important; } }
 </style>
+<link rel="stylesheet" href="/static/portraits.css">
 </head>
 <body>
 <div id="glow"></div>
@@ -600,7 +601,7 @@ const CHAIR_SVG = `<svg class="chair-svg" viewBox="0 0 160 210" xmlns="http://ww
 // [x, z, height of the floor under the feet]; judges stand on the dais at the back, defence left, prosecution right.
 const SPOTS = {
   judge_a:[-250,-310,-46], judge_b:[0,-345,-46], judge_c:[250,-310,-46],
-  jon:[-340,-10,0], tyrion:[-250,150,0], daenerys:[340,-10,0], grey_worm:[250,150,0],
+  jon:[-340,-10,0], tyrion:[-235,165,0], daenerys:[340,-10,0], grey_worm:[220,165,0],
 };
 const SIDE = {jon:"Defence", tyrion:"Defence", daenerys:"Prosecution", grey_worm:"Prosecution"};
 const WALLS = [
@@ -609,7 +610,7 @@ const WALLS = [
   {door:true, h:[[-600,"#4a3d22"],[504,"#2d3550"]], t:[-420,420]},
   {w:[-250,250], h:[[0,"#2d3550"]], t:[-560,560]},
 ];
-const VIEW0 = {yaw:24, pit:19, cam:340};
+const VIEW0 = {yaw:10, pit:19, cam:340};
 const VIEW = {...VIEW0, auto:!reduceMotion, tgt:null, drag:null, vy:0, idle:0};
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 function at(parent, cls, left, extra) { const d = el("div", {class: cls}); if (left !== undefined) d.style.left = "calc(50% + " + left + "px)"; if (extra) d.style.cssText += extra; parent.append(d); return d; }
@@ -631,7 +632,7 @@ function buildHall() {
   const br = el("div", {class: "spot brazier"}); br.style.setProperty("--z", 70);
   const bp = el("div", {class: "bb"}); bp.append(el("div", {class: "flame"}), el("div", {class: "bowl"}));
   br.append(bp); room.append(br);
-  const sc = el("div", {class: "spot scrollc"}); sc.style.setProperty("--z", 70); sc.style.setProperty("--y", -250);
+  const sc = el("div", {class: "spot scrollc"}); sc.style.setProperty("--z", 70); sc.style.setProperty("--y", -174);
   const sp = el("div", {class: "bb"}); sp.append(el("div", {class: "scroll"}, "The charge", el("small", {}, "TRB-JS-001")));
   sc.append(sp); room.append(sc);
   for (let i = 0; i < 30; i++) {   // embers drifting up through the room
@@ -649,7 +650,7 @@ function buildHall() {
     f.style.setProperty("--dl", (-i * 0.8).toFixed(1) + "s"); f.style.setProperty("--dur", (3.6 + (i % 3) * 0.6).toFixed(1) + "s");
     const person = el("div", {class: "bb"});
     if (isJudge) { const c = el("div", {class: "chair"}); c.insertAdjacentHTML("beforeend", CHAIR_SVG); person.append(c); }
-    const body = el("div", {class: "body"}); body.insertAdjacentHTML("beforeend", charSvg(id));
+    const body = el("div", {class: "body"}); body.append(portrait(id));
     person.append(body, el("div", {class: "mark"}, "·"), el("div", {class: "plate"}, name, el("small", {}, role), el("span", {class: "mdl"}, "")));
     f.append(el("div", {class: "ring"}), person); f.title = name + " (" + role + ")";
     room.append(f);
@@ -897,7 +898,19 @@ const roleOf = id => id in JUD ? JUD[id][1] : SIDE[id];
 function slotOf(id) { return LAST ? (LAST.advocates[id] || LAST.judges[id] || null) : null; }
 function statusOf(id) { const sl = slotOf(id); return sl ? sl.status : "idle"; }
 function accentOf(id) { return LAST && (LAST.version || 1) === 2 ? BANNER[ORDER.indexOf(id)] : "#d1a954"; }
-function face(id) { const f = el("span", {class: "face"}); f.insertAdjacentHTML("beforeend", charSvg(id, true)); return f; }
+function portrait(id, head = false) {
+  const img = el("img", {class: "portrait", alt: "", draggable: false});
+  img.addEventListener("error", () => {
+    if (id === "court") img.replaceWith("⚖");
+    else {
+      img.insertAdjacentHTML("afterend", charSvg(id, head));
+      img.remove();
+    }
+  }, {once: true});
+  img.src = "/static/portraits/" + id + ".webp";
+  return img;
+}
+function face(id) { return el("span", {class: "face", ariaHidden: "true"}, portrait(id, true)); }
 
 function buildWorld() {
   const bar = $("mapbar");
@@ -905,7 +918,6 @@ function buildWorld() {
     const b = el("button", {class: "stop", type: "button"});
     b.dataset.go = id; b.dataset.sid = id; b.dataset.status = "idle";
     if (id === "map") b.append(el("span", {class: "face"}, "🗺"));
-    else if (id === "court") b.append(el("span", {class: "face"}, "⚖"));
     else b.append(face(id));
     b.firstChild.style.cssText += "display:flex;align-items:center;justify-content:center;font-size:16px;";
     b.append(nameOf(id).replace("Judge ", "Judge "), el("span", {class: "dot"}));
@@ -950,7 +962,7 @@ function buildScene(id) {
   const fx = el("div", {class: "fxlayer"});
   for (let i = 0; i < 18; i++) { const p = el("i", {class: "p"}); p.style.setProperty("--l", Math.round(Math.random() * 100) + "%"); p.style.setProperty("--sz", (2 + Math.random() * 4).toFixed(1) + "px");
     p.style.setProperty("--dur", (6 + Math.random() * 8).toFixed(1) + "s"); p.style.setProperty("--dl", "-" + (Math.random() * 12).toFixed(1) + "s"); p.style.setProperty("--dx", Math.round((Math.random() - .5) * 120) + "px"); fx.append(p); }
-  const hero = el("div", {class: "hero"}); hero.dataset.status = "idle"; hero.insertAdjacentHTML("beforeend", charSvg(id)); hero.append(el("div", {class: "think"}, "···"));
+  const hero = el("div", {class: "hero"}); hero.dataset.status = "idle"; hero.append(portrait(id)); hero.append(el("div", {class: "think"}, "···"));
   const dlg = el("div", {class: "dialog"}, el("div", {class: "nm"}, nameOf(id)), el("div", {class: "ti"}, CHAR[id].title + " · " + roleOf(id)), el("div", {class: "mdl"}), el("span", {class: "chip"}, "idle"), el("div", {class: "say"}));
   const n = STOPS.indexOf(id);
   sc.append(back, fx, hero, dlg, el("div", {class: "count"}, `Stop ${n} of ${ORDER.length}`));
@@ -977,8 +989,7 @@ function buildMap(sc) {
     const b = el("button", {class: "node" + (id === "court" ? " court" : ""), type: "button", ariaLabel: "Travel to " + nameOf(id)});
     b.dataset.go = id; b.dataset.sid = id; b.dataset.status = "idle"; b.style.left = NODE_AT[id][0] + "%"; b.style.top = NODE_AT[id][1] + "%";
     if (id === visited) b.classList.add("here");
-    const f = id === "court" ? el("span", {class: "face"}) : face(id);
-    if (id === "court") { f.insertAdjacentHTML("beforeend", `<svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" fill="#3b4258"/><path d="M14 90 V44 H26 V32 H36 V44 H44 V22 L50 10 L56 22 V44 H64 V32 H74 V44 H86 V90Z" fill="#8f96a8" stroke="#1a120b" stroke-width="3"/><path d="M42 90 V64 Q50 52 58 64 V90Z" fill="#3a2616" stroke="#1a120b" stroke-width="3"/></svg>`); }
+    const f = face(id);
     b.append(f, el("span", {class: "lb"}, id === "court" ? "The Courtroom" : nameOf(id)));
     b.onclick = () => travel(id); sc.append(b);
   });
@@ -1090,7 +1101,9 @@ function stated(o) { return [para("label", "Strongest objection"), para("", o.st
 
 function renderJudge(id, slot) {
   const [name, school] = JUD[id];
-  const card = el("div", {class: "judge " + id}, el("h3", {}, name), para("school", school));
+  const heading = el("div", {class: "judge-heading"}, face(id),
+    el("div", {}, el("h3", {}, name), para("school", school)));
+  const card = el("div", {class: "judge " + id}, heading);
   if (slot.model) card.append(para("model", "Played by " + slot.model));
   if (slot.status === "done") {
     const o = slot.output;

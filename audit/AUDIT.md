@@ -49,3 +49,10 @@ Decisions, actions and checks, newest last.
 - Guided tour: 7 steps on the first visit (remembered in this browser), reopened any time with "How to play"; Esc closes it.
 - Rules kept: no text inserted as HTML; red only for failures; motion follows run state only; judges have equal weight; reduced-motion turns animation off.
 - Checks: JS syntax; jsdom tests of the map, travel, scenes with run states, tour and doors; drag/zoom controls; 3 run scenarios; 59 pytest tests pass; the characters and backdrops were rendered to images and looked at. Not seen in a real browser by the assistant.
+
+## 2026-12-28 - Cinematic character portraits
+
+- Reviewed the interface and acceptance criteria in SPEC sections 8 and 9. Used the built-in ImageGen tool to render the four advocates, three distinct judges and a courtroom thumbnail in a torchlit, realistic 3D style. Cropped the atlas into eight WebP assets under `static/portraits/`.
+- Added the portraits to the travel map, character scenes, rotating courtroom and judge cards. Adjusted framing for narrow screens, courtroom spacing and wall lighting. Original illustrations serve as image-load fallbacks.
+- Checked JavaScript syntax and ran pytest (59 passed), including judge isolation and provider errors. Checked desktop and mobile layouts in Edge, including all seven courtroom portraits, separate judge cards and a forced failure with no verdict on the failed card.
+- Isolated this frontend change and audit entry from the existing working-tree edits for the local commit.
