@@ -278,8 +278,6 @@
   .hist .htxt { flex:1 1 auto; min-width:0; overflow-wrap:anywhere; }
   .hist .hbtn { display:flex; gap:8px; margin-left:auto; flex:0 0 auto; }
   @media (max-width:560px) { .hist li.hrow { flex-wrap:wrap; } .hist .hbtn { margin-left:0; } }
-  .hero img.art { height:100%; width:auto; display:block; filter:drop-shadow(0 8px 14px rgba(0,0,0,.7)); }
-  .face img.art { width:100%; height:100%; object-fit:cover; object-position:50% 8%; display:block; }
   .hero svg { filter:drop-shadow(0 10px 14px rgba(0,0,0,.7)); }
 </style>
 <link rel="stylesheet" href="/static/portraits.css">
@@ -646,8 +644,6 @@ function charSvgOld(id, head) {
 
 
 // ================= mythic figures: heroic silhouettes, rim-lit, with glowing eyes and relics =================
-// Real artwork wins: if static/art/<id>.png exists it is shown instead of the drawn figure.
-const ART = {};
 const MYTH = {
   jon:{rim:"#8fd8ff", glow:"#9fe4ff", cloth:"#26384a", cloak:"#16212c", trim:"#a9c2d2", head:"hood", eye:"#c8f3ff", item:"sword", fur:true, legs:true},
   tyrion:{rim:"#ffc866", glow:"#ffd27a", cloth:"#40213a", cloak:"#26142a", trim:"#dcb24c", head:"hood", eye:"#ffe6a0", item:"tome", scale:.82, chain:true},
@@ -727,21 +723,6 @@ function mythSvg(id, head) {
   const cy = Math.round(505 - 439 * sc), vb = head ? `54 ${cy - 86} 132 150` : "-20 -56 280 572";
   return `<svg viewBox="${vb}" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" ${head ? 'preserveAspectRatio="xMidYMid slice"' : ""}>${d}${b}</svg>`;
 }
-function charSvg(id, head) {
-  if (ART[id]) return `<img class="art${head ? " head" : ""}" src="/static/art/${id}.png" alt="" draggable="false">`;
-  return mythSvg(id, head);
-}
-// look for real artwork: static/art/<id>.png (a transparent full-length PNG works best)
-function probeArt() {
-  let hit = false;
-  Promise.all(ORDER.map(id => new Promise(res => { const im = new Image(); im.onload = () => { ART[id] = true; hit = true; res(); }; im.onerror = res; im.src = "/static/art/" + id + ".png"; })))
-    .then(() => { if (hit) rerenderArt(); });
-}
-function rerenderArt() {
-  const bar = $("mapbar"); bar.replaceChildren(); buildBar();
-  if (here !== "court") buildScene(here), updateScene();
-}
-
 // ================= the journey: map -> characters -> courtroom =================
 const STOPS = ["map", ...ORDER, "court"];
 let here = "map", visited = null, LAST = null;
@@ -755,7 +736,7 @@ function portrait(id, head = false) {
   img.addEventListener("error", () => {
     if (id === "court") img.replaceWith("⚖");
     else {
-      img.insertAdjacentHTML("afterend", charSvg(id, head));
+      img.insertAdjacentHTML("afterend", mythSvg(id, head));
       img.remove();
     }
   }, {once: true});
@@ -1081,7 +1062,7 @@ async function loadHistory() {
 (async function init() {
   $("run").onclick = run;
   buildHall(); setMood("idle"); startEmbers();
-  buildWorld(); probeArt();
+  buildWorld();
   if (reduceMotion) { $("gate").classList.add("done"); maybeTour(); } else { $("enter").focus(); }  // the doors open on every visit
   try { $("sheet").value = JSON.stringify(await api("/api/charge-sheet"), null, 2); }
   catch (e) { showError("Could not load the default charge sheet: " + e.message); }
