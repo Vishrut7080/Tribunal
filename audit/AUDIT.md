@@ -50,9 +50,71 @@ Decisions, actions and checks, newest last.
 - Rules kept: no text inserted as HTML; red only for failures; motion follows run state only; judges have equal weight; reduced-motion turns animation off.
 - Checks: JS syntax; jsdom tests of the map, travel, scenes with run states, tour and doors; drag/zoom controls; 3 run scenarios; 59 pytest tests pass; the characters and backdrops were rendered to images and looked at. Not seen in a real browser by the assistant.
 
+## 2026-12-26 - Right-hand buttons aligned
+
+- Request (user): align the buttons on the right side. The next-stop arrow sat on top of the character's speech panel.
+- Change (`static/index.html`): the speech panel is now centred vertically and kept 68 px clear of the right edge; the hero keeps 76 px clear of the left arrow; same on narrow screens. No behaviour change.
+
+## 2026-12-26 - Dragon removed, past-run buttons on the right, smoky fire-lit theme, painterly characters
+
+- Request (user): the buttons were still on the left; remove the dragon; a better-looking, more painterly look for the characters and the theme, like the pictures shared.
+- Dragon: the flying dragon and its code are removed.
+- Past runs: each row is now a flex row with the text on the left and Open/Delete on the right.
+- Theme: charcoal smoke with fire-coloured light (page glow, ember particles, smoke and fire haze over every backdrop); the title is a fire gradient. Red stays reserved for failures; the fire colours are amber and orange.
+- Characters: the same seven original figures, now with a paint filter (hand-painted edge wobble, soft volume lighting, fire rim light, fine grain), cloth folds, eye highlights and hair highlights. They are still code-drawn illustrations: a hand-painted look like the pictures shared needs real painted artwork (see notes to the user).
+- Checks: JS syntax; jsdom tests (run scenarios, map/travel/tour, drag/zoom); 59 pytest tests pass; headless Chrome screenshots of the scenes, map and courtroom were looked at (this time in a real browser engine).
+
+## 2026-12-26 - Mythic figures replace the hand-painted look
+- Request: the painterly character style was still not wanted; a mythical feel was asked for instead.
+- Change (static/index.html only): the seven figures are redrawn as original heroic silhouettes (hooded, crowned, helmed, mitred), each with glowing eyes, a coloured rim light, a glowing relic (blade, tome, flame, spear and shield, tablet, scales, lantern), a ragged cloak and a light pool at the feet. God rays were added over every scene backdrop. Names and titles stay as text only; no show likenesses.
+- Real artwork hook: if static/art/<id>.png exists (jon, tyrion, daenerys, grey_worm, judge_a, judge_b, judge_c) the page shows it instead of the drawn figure, in scenes, map bar and courtroom.
+- Checked: node --check, pytest (59 pass), jsdom smoke/world/drag/chars, headless Chrome screenshots. Backend unchanged. Patch script kept in _preview/patch4.py (git-ignored).
+
 ## 2026-12-28 - Cinematic character portraits
 
 - Reviewed the interface and acceptance criteria in SPEC sections 8 and 9. Used the built-in ImageGen tool to render the four advocates, three distinct judges and a courtroom thumbnail in a torchlit, realistic 3D style. Cropped the atlas into eight WebP assets under `static/portraits/`.
 - Added the portraits to the travel map, character scenes, rotating courtroom and judge cards. Adjusted framing for narrow screens, courtroom spacing and wall lighting. Original illustrations serve as image-load fallbacks.
 - Checked JavaScript syntax and ran pytest (59 passed), including judge isolation and provider errors. Checked desktop and mobile layouts in Edge, including all seven courtroom portraits, separate judge cards and a forced failure with no verdict on the failed card.
 - Isolated this frontend change and audit entry from the existing working-tree edits for the local commit.
+
+## 2026-12-28 - Character and judge descriptions
+
+- Read the Tribunal case asset pack in the ignored `ignore/` directory and cross-checked the character and judge profiles in the repository.
+- Added short UI biographies to all seven character scenes. The advocate descriptions introduce their roles in the case, and the judge descriptions explain their respective approaches. Model prompts and verdict handling were untouched.
+- Adjusted mobile portrait sizing and dialog height to leave room for the biographies. Edge verified all seven descriptions, their persistence during status refresh, mobile spacing, and the existing verdict and failure display. JavaScript syntax checks and all 59 pytest tests passed.
+
+## 2026-12-28 - Interactive 3D character reliefs
+
+- Reviewed the character scenes, courtroom camera and interface constraints. Added a shared WebGL renderer that projects the seven existing portraits onto textured relief meshes. The scene viewpoint follows the pointer and the courtroom reliefs update with the existing orbit and tilt controls.
+- Kept the original image underneath each canvas as a fallback for unavailable WebGL or a lost context. Reduced-motion preferences disable pointer-driven scene motion.
+- Verified in Edge that changing the viewpoint changes the rendered pixels, all seven courtroom meshes load, and keyboard orbit updates the reliefs. Checked mobile layout, biographies, separate verdict cards and the visible failure state. JavaScript syntax checks and all 59 pytest tests passed.
+
+## 2026-12-28 - Animated 360-degree characters
+
+- Replaced the previous front-facing portrait reliefs with seven full-body WebGL meshes, each with its own appearance and wardrobe. Added head turns, idle weight shifts, arm gestures and foot movement during the speaking state.
+- Added drag and keyboard orbit to the individual character scenes and synchronized the courtroom models with its existing camera. Kept the portrait images as a fallback when WebGL is unavailable. Reduced-motion mode pauses character animation while retaining manual orbit.
+- Verified front and rear views, manual orbit, speaking animation, all seven courtroom models, desktop and mobile layouts, and the separate verdict and failure display. JavaScript syntax checks and all 59 pytest tests passed.
+
+## 2026-12-28 - Realistic textures on the animated characters
+
+- Reused the seven cinematic portraits as face and costume textures on the articulated WebGL models. Blended the front-facing portrait details into the rear and side materials in model space so the textures turn and move with each character.
+- Adjusted face geometry and clothing texture placement to reduce seams. Preserved the 360-degree orbit, idle and speaking animation, and portrait fallback.
+- Checked JavaScript syntax and all 59 pytest tests. Reviewed the textured model in Edge and verified the front and rear views, speaking animation, pointer drag, keyboard orbit, mobile layout, and separate verdict and failure states.
+
+## 2026-12-28 - Static cinematic courtroom and parchment map
+
+- Restored the original realistic portraits and removed the experimental WebGL characters, 360-degree courtroom camera, and associated controls. The static cast groups show three equally sized judges and both advocacy teams with their run statuses.
+- Generated two browser-ready backgrounds with the built-in ImageGen tool. The courtroom prompt called for an empty Gothic hall with cool window light, amber candles, braziers, banners and bronze scales. The map prompt called for worn parchment with a compass, candle and wax seal. Added both WebP files under `static/portraits/` and applied slate shadows, amber accents and restrained portrait grading.
+- Checked JavaScript syntax and ran all 59 pytest tests. Verified in Edge the desktop and mobile portrait layouts, seven cast cards and biographies, both background assets, equal judge-card widths, model labels and the visible failure state.
+
+## 2026-12-28 - Project readiness and Version 2 diagnosis
+
+- Reviewed SPEC sections 9 and 12, the local configuration and saved run summaries, and the public GitHub default branch. Confirmed a completed local Version 1 run, 59 passing tests, and six local commits beyond the public branch plus the current uncommitted frontend changes.
+- Reproduced the Version 2 HTTP 503 with the current local configuration and confirmed that the rejected request created no run. Neither a populated local model mapping nor `data/models_v2.json` exists. The example mapping contains placeholders. No model calls or configuration changes were made.
+- GitHub lists the repository as public and supplied no deployment or homepage URL. Render configuration and live runs for both versions remain to be verified. Identified strict-format gaps in sentence counting and evidence-list item types, and confirmed the course deadline of 29 December at 23:55 from the Session 9 deck.
+
+- 2026-12-28: Checked OpenRouter’s catalog for seven distinct free chat-model IDs and verified that the proposed mapping passes the Version 2 resolver. Checked Render’s environment-variable deployment steps. No runtime configuration was changed or model calls made.
+
+- 2026-12-29: Added `data/models_v2.json` with the seven agreed free OpenRouter model IDs. Confirmed the local application resolver loads seven distinct models, and all 29 model and API tests passed. No live provider calls were made.
+
+- 2026-12-29: The owner authorized local commits for the pending frontend, ignore rule, audit, and Version 2 configuration using Vishrut’s existing Git identity. Ran the full pytest suite (59 passed), checked JavaScript syntax and verified the seven-model JSON and staged file scope.
