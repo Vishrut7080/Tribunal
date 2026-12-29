@@ -84,13 +84,6 @@
   body.mood-running .throne { opacity:.85; filter:drop-shadow(0 0 8px rgba(232,145,63,.6)); }
   body.mood-complete .throne { opacity:1; filter:drop-shadow(0 0 16px rgba(209,169,84,.9)); }
   body.mood-ash .throne { opacity:.4; filter:grayscale(1); }
-  #dragon { position:fixed; top:56px; left:0; z-index:5; pointer-events:none; display:none;
-            filter:drop-shadow(0 0 8px rgba(232,145,63,.55)); }
-  #dragon svg { width:200px; height:auto; display:block; }
-  #dragon.fly { display:block; animation:fly 11s linear 1 forwards; }
-  #dragon.fly-loop { display:block; animation:fly 8s linear infinite; }
-  @keyframes fly { from { transform:translate(-240px,24px); } 25% { transform:translate(25vw,-6px); }
-                   60% { transform:translate(60vw,28px); } to { transform:translate(calc(100vw + 40px),0); } }
 
   /* ---- progress: seven banners on the hall wall. Colours identify participants only. ---- */
   .pill { position:relative; padding:10px 12px 28px; min-height:96px; font-size:14px; background:var(--accent,#d1a954);
@@ -108,7 +101,7 @@
   .pill.failed b { color:var(--bad); }
   @keyframes pulse { 50% { filter:brightness(1.5); } }
   @media (prefers-reduced-motion: reduce) {
-    #dragon { display:none !important; } h1, .pill.running { animation:none !important; }
+    h1, .pill.running { animation:none !important; }
     .throne, #glow { transition:none; }
   }
 
@@ -138,134 +131,6 @@
       font:600 12px var(--serif); letter-spacing:2px; text-decoration:underline; padding:6px; }
   #gate.done { display:none; }
 
-  /* ================= the hall: a 360-degree room (drag to turn) ================= */
-  .hall { position:relative; height:600px; margin:22px 0 6px; perspective:1000px; perspective-origin:50% 38%;
-          overflow:hidden; border:1px solid #4a505e; border-radius:6px; background:radial-gradient(ellipse at 50% 30%, #1a1f2b, #07080b 75%);
-          box-shadow:0 10px 30px rgba(0,0,0,.6), inset 0 0 60px rgba(0,0,0,.7); cursor:grab; touch-action:pan-y; user-select:none; -webkit-user-select:none; }
-  .hall.grab { cursor:grabbing; }
-  .hall::before { content:""; position:absolute; inset:0; z-index:2; pointer-events:none;
-          background:radial-gradient(ellipse at 50% 46%, transparent 42%, rgba(0,0,0,.72) 100%); }
-  .hall::after { content:""; position:absolute; inset:0; z-index:2; pointer-events:none; mix-blend-mode:screen; opacity:.5;
-          background:radial-gradient(ellipse at 50% 80%, rgba(232,145,63,.22), transparent 60%); animation:lightflick 2.2s ease-in-out infinite alternate; }
-  @keyframes lightflick { from { opacity:.25; } to { opacity:.6; } }
-  .hall:focus-visible { outline:3px solid var(--ember); outline-offset:2px; }
-  .cam { position:absolute; inset:0; transform-style:preserve-3d; }
-  .hall.push .cam { animation:push 2.6s cubic-bezier(.22,.7,.2,1) 1; }
-  @keyframes push { from { transform:translateZ(-700px) rotateY(24deg); opacity:.1; } to { transform:none; opacity:1; } }
-  .room { position:absolute; left:50%; top:72%; width:0; height:0; transform-style:preserve-3d; }
-
-  .wall { position:absolute; left:-760px; top:-720px; width:1520px; height:720px; backface-visibility:hidden;
-          background:
-            linear-gradient(0deg, rgba(0,0,0,.55), transparent 22%),
-            repeating-linear-gradient(0deg, rgba(0,0,0,.30) 0 3px, transparent 3px 70px),
-            repeating-linear-gradient(90deg, rgba(0,0,0,.20) 0 3px, transparent 3px 140px),
-            linear-gradient(#0f121a, #232836 62%, #1b1f2a); }
-  .wall .win { position:absolute; bottom:250px; width:150px; height:320px; margin-left:-75px; border-radius:75px 75px 0 0;
-          background:linear-gradient(#3a4c74, #1b2540 70%); border:6px solid #3b404d;
-          box-shadow:inset 0 0 40px rgba(143,176,230,.35), 0 0 40px rgba(143,176,230,.2); animation:moon 7s ease-in-out infinite alternate; }
-  @keyframes moon { from { filter:brightness(.8); } to { filter:brightness(1.25); } }
-  .wall .hang { position:absolute; bottom:320px; width:96px; height:290px; margin-left:-48px; background:var(--c,#2d3550);
-          clip-path:polygon(0 0,100% 0,100% 100%,50% 88%,0 100%); box-shadow:inset 0 0 0 4px rgba(0,0,0,.35); opacity:.92;
-          transform-origin:50% 0; animation:sway 5s ease-in-out infinite alternate; }
-  @keyframes sway { from { transform:rotateZ(-1.6deg); } to { transform:rotateZ(1.6deg); } }
-  .wall .door { position:absolute; bottom:0; left:50%; width:230px; height:400px; margin-left:-115px; border-radius:115px 115px 0 0;
-          border:8px solid #3b404d; border-bottom:none;
-          background:repeating-linear-gradient(90deg, #4a3523 0 40px, #2d2014 40px 43px); box-shadow:inset 0 0 50px rgba(0,0,0,.8); }
-  .wall .torch { position:absolute; bottom:250px; width:26px; height:120px; margin-left:-13px; }
-  .wall .torch::before { content:""; position:absolute; bottom:0; left:9px; width:8px; height:70px; background:#4a505e; }
-  .wall .torch::after { content:""; position:absolute; left:-150px; bottom:-60px; width:326px; height:326px; border-radius:50%; pointer-events:none;
-          background:radial-gradient(circle, rgba(255,170,70,.26), transparent 65%); animation:lightflick 1.3s ease-in-out infinite alternate; }
-  .wall .torch i { position:absolute; left:-18px; bottom:50px; width:62px; height:96px; border-radius:50% 50% 45% 45%;
-          background:radial-gradient(ellipse at 50% 75%, #ffe9a8 0 12%, #ffb347 30%, rgba(232,145,63,.0) 70%);
-          filter:blur(1px); animation:flame .9s ease-in-out infinite alternate; transform-origin:50% 100%; }
-  @keyframes flame { from { transform:scale(.92,.9) rotate(-2deg); opacity:.85; } to { transform:scale(1.06,1.12) rotate(2deg); opacity:1; } }
-
-  .floor { position:absolute; left:-760px; top:-760px; width:1520px; height:1520px; transform:rotateX(90deg);
-           background:
-             linear-gradient(90deg, transparent calc(50% - 160px), #1c2340 calc(50% - 160px) calc(50% - 150px), #d1a954 calc(50% - 150px) calc(50% - 144px), #1c2340 calc(50% - 144px) calc(50% + 144px), #d1a954 calc(50% + 144px) calc(50% + 150px), #1c2340 calc(50% + 150px) calc(50% + 160px), transparent calc(50% + 160px)),
-             repeating-linear-gradient(0deg, rgba(0,0,0,.45) 0 3px, transparent 3px 140px),
-             repeating-linear-gradient(90deg, rgba(0,0,0,.35) 0 3px, transparent 3px 140px), #1a1e28; }
-  .floor::after { content:""; position:absolute; inset:0; pointer-events:none;
-           background:radial-gradient(circle at 50% 54.6%, rgba(232,145,63,.34), transparent 36%); animation:lightflick 1.5s ease-in-out infinite alternate; }
-  body.mood-running .floor::after { background:radial-gradient(circle at 50% 54.6%, rgba(255,160,60,.5), transparent 42%); }
-  body.mood-ash .floor::after { background:radial-gradient(circle at 50% 54.6%, rgba(160,160,170,.18), transparent 36%); animation:none; }
-  .ceil { position:absolute; left:-760px; top:-760px; width:1520px; height:1520px; transform:translate3d(0,-720px,0) rotateX(90deg);
-          background:repeating-linear-gradient(90deg, #07080b 0 90px, #151922 90px 112px); }
-  .dtop { position:absolute; left:-430px; top:-125px; width:860px; height:250px; transform:translate3d(0,-46px,-345px) rotateX(90deg);
-          background:linear-gradient(#2d3342, #232836); border:4px solid #4a505e; }
-  .dfront { position:absolute; left:-430px; top:-46px; width:860px; height:46px; transform:translateZ(-220px);
-          background:repeating-linear-gradient(90deg, #1b1f2a 0 60px, #232836 60px 63px); border:2px solid #4a505e; }
-  .dside { position:absolute; left:-125px; top:-46px; width:250px; height:46px; background:#161922; border:2px solid #3b404d; }
-
-  /* anything standing in the room: placed on the floor; .bb faces the viewer whatever the angle */
-  .spot, .fig { position:absolute; left:0; top:0; width:0; height:0; transform-style:preserve-3d;
-          transform:translate3d(calc(var(--x,0) * 1px), calc(var(--y,0) * 1px), calc(var(--z,0) * 1px)); }
-  .bb { position:absolute; left:0; top:0; width:0; height:0; transform-style:preserve-3d; transform-origin:50% 100%;
-        transform:rotateY(calc(var(--yaw,0deg) * -1)) rotateX(var(--pit,0deg)); }
-  .fig .body { position:absolute; left:-54px; top:-196px; width:108px; height:196px; transform-origin:50% 100%; opacity:.9;
-          transition:filter .6s, opacity .6s; animation:breathe var(--dur,4s) ease-in-out var(--dl,0s) infinite; }
-  @keyframes breathe { 50% { transform:translateY(-4px) scaleY(1.018); } }
-  .fig .body svg { width:100%; height:100%; display:block; filter:drop-shadow(0 0 6px rgba(0,0,0,.8)); }
-  .fig .chair { position:absolute; left:-85px; top:-218px; width:170px; opacity:.88; transform:translateZ(-6px); }
-  .fig .chair svg { width:100%; height:auto; display:block; }
-  .fig .ring { position:absolute; left:-62px; top:-62px; width:124px; height:124px; border-radius:50%; border:2px solid var(--accent,#d1a954);
-          opacity:.35; transform:translate3d(0,-1px,0) rotateX(90deg); transition:opacity .5s, box-shadow .5s; }
-  .fig .ring::after { content:""; position:absolute; inset:-2px; border-radius:50%; border:2px solid var(--accent,#d1a954); opacity:0; }
-  @keyframes ripple { from { transform:scale(1); opacity:.85; } to { transform:scale(1.8); opacity:0; } }
-  .fig .mark { position:absolute; left:0; top:-232px; transform:translateX(-50%); min-width:30px; height:26px; padding:0 8px; line-height:24px;
-          text-align:center; white-space:nowrap; border-radius:13px; background:var(--card); color:var(--gold); border:1px solid var(--accent,#d1a954);
-          font:700 13px var(--serif); opacity:.55; }
-  .fig .plate { position:absolute; left:-80px; top:12px; width:160px; text-align:center; font:700 12px var(--serif); color:var(--ink);
-          background:rgba(10,12,16,.74); border:1px solid var(--line); border-radius:3px; padding:2px 4px; pointer-events:none; }
-  .fig .plate small { display:block; font:600 10px var(--serif); letter-spacing:1.5px; text-transform:uppercase; color:var(--muted); }
-  .fig .plate .mdl { display:block; font:10px ui-monospace, Consolas, monospace; color:var(--muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  .fig[data-status="idle"] .body, .fig[data-status="waiting"] .body { opacity:.72; }
-  .fig[data-status="running"] .body { opacity:1; filter:drop-shadow(0 0 12px rgba(232,145,63,.85)); animation:speak .9s ease-in-out infinite; }
-  .fig[data-status="running"] .ring { opacity:1; box-shadow:0 0 18px var(--ember); }
-  .fig[data-status="running"] .ring::after { border-color:var(--ember); animation:ripple 1.3s ease-out infinite; }
-  .fig[data-status="running"] .mark { opacity:1; animation:dots 1.2s steps(4,end) infinite; }
-  .fig[data-status="done"] .body { opacity:1; filter:drop-shadow(0 0 10px rgba(209,169,84,.65)); }
-  .fig[data-status="done"] .ring { opacity:1; box-shadow:0 0 12px rgba(209,169,84,.7); }
-  .fig[data-status="done"] .ring::after { animation:ripple 3.4s ease-out infinite; }
-  .fig[data-status="done"] .mark { opacity:1; }
-  .fig[data-status="failed"] .body { filter:drop-shadow(0 0 10px rgba(212,72,63,.85)); animation:flick 1.3s steps(2,end) infinite; }
-  .fig[data-status="failed"] .ring { border-color:var(--badline); opacity:1; box-shadow:0 0 14px var(--badline); }
-  .fig[data-status="failed"] .mark { opacity:1; color:var(--bad); border-color:var(--badline); background:var(--badbg); }
-  .fig[data-status="not_run"] .body { opacity:.35; filter:grayscale(1); animation:none; }
-  .fig[data-status="not_run"] .ring { border-style:dashed; opacity:.5; }
-  .fig[data-status="not_run"] .mark { opacity:.8; }
-  .fig.focus .ring { opacity:1; box-shadow:0 0 30px var(--accent,#d1a954); }
-  .fig.focus .body { filter:drop-shadow(0 0 16px var(--accent,#d1a954)); }
-  @keyframes speak { 50% { transform:translateY(-8px) scaleY(1.035); } }
-  @keyframes flick { 50% { opacity:.55; } }
-  @keyframes dots { 0% { letter-spacing:0; } 100% { letter-spacing:3px; } }
-
-  .brazier .bowl { position:absolute; left:-34px; top:-40px; width:68px; height:40px; border:2px solid #d1a954;
-          background:linear-gradient(#2a2e3a, #10131a); border-radius:6px 6px 34px 34px / 6px 6px 40px 40px; }
-  .brazier .flame { position:absolute; left:-32px; top:-156px; width:64px; height:122px; border-radius:50% 50% 45% 45%; filter:blur(1.5px);
-          background:radial-gradient(ellipse at 50% 78%, #fff3c4 0 10%, #ffb347 32%, rgba(232,145,63,0) 72%);
-          animation:flame .7s ease-in-out infinite alternate; transform-origin:50% 100%; transition:width .8s, height .8s, left .8s, top .8s, opacity .8s; }
-  body.mood-running .brazier .flame { left:-46px; top:-206px; width:92px; height:172px; animation-duration:.4s; }
-  body.mood-complete .brazier .flame { background:radial-gradient(ellipse at 50% 78%, #fff6d6 0 10%, #f0cf86 34%, rgba(209,169,84,0) 72%); }
-  body.mood-ash .brazier .flame { opacity:.3; filter:grayscale(1) blur(2px); }
-  .scrollc .scroll { position:absolute; left:-62px; top:-50px; width:124px; text-align:center; font:700 11px var(--serif); letter-spacing:1px; color:#14110a;
-          background:linear-gradient(#e8dcc0, #cdbd98); border-radius:4px; padding:6px 4px; box-shadow:0 3px 0 #000, 0 0 18px rgba(232,145,63,.4);
-          animation:bob 3.4s ease-in-out infinite alternate; }
-  .scroll small { display:block; font:600 9px var(--serif); letter-spacing:1px; }
-  @keyframes bob { from { transform:translateY(-6px); } to { transform:translateY(7px); } }
-  .mote { position:absolute; left:0; top:0; width:var(--sz,3px); height:var(--sz,3px); border-radius:50%; background:#ffb347; box-shadow:0 0 8px #e8913f;
-          opacity:0; animation:rise var(--dur,8s) linear var(--dl,0s) infinite; }
-  @keyframes rise { 0% { transform:translate(0,0); opacity:0; } 12% { opacity:.9; } 100% { transform:translate(var(--dx,20px),-640px); opacity:0; } }
-  body.mood-ash .mote { background:#8b8f99; box-shadow:none; }
-
-  .hud { position:absolute; left:0; right:0; bottom:8px; z-index:3; display:flex; gap:8px; justify-content:center; align-items:center; flex-wrap:wrap; pointer-events:none; }
-  .hud > * { pointer-events:auto; }
-  .hud .hint { font:12px var(--serif); color:var(--muted); background:rgba(10,12,16,.72); padding:4px 10px; border-radius:3px; }
-  .hud button { padding:4px 12px; font:600 11px var(--serif); letter-spacing:1px; background:rgba(20,23,30,.88); color:var(--ink);
-          border:1px solid var(--edge); box-shadow:none; }
-  .hud button:hover:not(:disabled) { background:var(--card2); }
-  @media (max-width:700px) { .hall { height:480px; } .fig .plate .mdl { display:none; } .hud .hint { display:none; } }
-
   /* ================= the rest of the page: it moves too ================= */
   .reveal { opacity:0; transform:translateY(26px); transition:opacity .9s ease, transform .9s cubic-bezier(.2,.7,.2,1); }
   .reveal.in { opacity:1; transform:none; }
@@ -294,9 +159,7 @@
   .versions label { transition:color .2s; cursor:pointer; }
   .versions label:hover { color:var(--gold); }
   @media (prefers-reduced-motion: reduce) {
-    #gate { display:none !important; } .hall.push .cam { animation:none; }
-    .hall::after, .wall .win, .wall .hang, .wall .torch i, .wall .torch::after, .floor::after, .fig .body, .fig .mark, .fig .ring::after,
-    .brazier .flame, .scrollc .scroll, .mote, .throne, #run { animation:none !important; }
+    #gate { display:none !important; } .throne, #run { animation:none !important; }
     .reveal { opacity:1; transform:none; transition:none; } .judge.rise { animation:none; } h2::after { transition:none; }
   }
 
@@ -327,14 +190,7 @@
   .scene .back { position:absolute; inset:-20px; transition:transform .2s ease-out; }
   .scene .back svg { width:100%; height:100%; display:block; }
   .scene::after { content:""; position:absolute; inset:0; pointer-events:none; background:radial-gradient(ellipse at 50% 50%, transparent 50%, rgba(0,0,0,.6)); }
-  .fxlayer { position:absolute; inset:0; pointer-events:none; overflow:hidden; z-index:1; }
-  .fxlayer .p { position:absolute; top:-10px; left:var(--l); width:var(--sz); height:var(--sz); border-radius:50%; background:var(--pc,#fff); opacity:.8;
-          animation:fall var(--dur) linear var(--dl) infinite; }
-  .fx-ember .fxlayer .p { top:auto; bottom:-10px; --pc:#ffb347; box-shadow:0 0 6px #e8913f; animation-name:rise2; }
-  .fx-dust .fxlayer .p { --pc:#f3e3b0; opacity:.45; animation-duration:calc(var(--dur) * 2); }
-  @keyframes fall { from { transform:translate(0,-20px); } to { transform:translate(var(--dx), 640px); } }
-  @keyframes rise2 { 0% { transform:translate(0,0); opacity:0; } 15% { opacity:.9; } 100% { transform:translate(var(--dx), -640px); opacity:0; } }
-  .hero { position:absolute; left:12%; bottom:6px; height:540px; z-index:2; transform-origin:50% 100%; animation:hbreathe 4.6s ease-in-out infinite; }
+  .hero { position:absolute; left:max(76px, 12%); bottom:6px; height:540px; z-index:2; transform-origin:50% 100%; animation:hbreathe 4.6s ease-in-out infinite; }
   .hero svg { height:100%; width:auto; display:block; filter:drop-shadow(0 8px 10px rgba(0,0,0,.65)); transition:filter .6s; overflow:visible; }
   @keyframes hbreathe { 50% { transform:translateY(-5px) scaleY(1.012); } }
   .hero[data-status="running"] svg { filter:drop-shadow(0 0 16px rgba(232,145,63,.85)); }
@@ -344,10 +200,12 @@
   .hero .think { position:absolute; top:4%; right:-10%; padding:4px 16px; border-radius:18px; background:var(--card); border:1px solid var(--ember); color:var(--ember);
           font:800 22px var(--serif); display:none; }
   .hero[data-status="running"] .think { display:block; animation:dots 1.2s steps(4,end) infinite; }
-  .dialog { position:absolute; right:4%; top:46px; width:min(46%,470px); z-index:3; padding:16px 18px; border-radius:6px;
+  @keyframes dots { from { letter-spacing:0; } to { letter-spacing:3px; } }
+  .dialog { position:absolute; right:68px; top:50%; transform:translateY(-50%); width:min(46%,470px); z-index:3; padding:16px 18px; border-radius:6px;
           background:linear-gradient(rgba(34,30,22,.92), rgba(22,20,16,.94)); border:1px solid #8a7440; box-shadow:0 8px 24px rgba(0,0,0,.6), inset 0 0 0 3px rgba(0,0,0,.3); }
   .dialog .nm { font:700 26px var(--serif); letter-spacing:2px; color:var(--gold); line-height:1.15; }
   .dialog .ti { font:600 13px var(--serif); letter-spacing:1.5px; text-transform:uppercase; color:var(--muted); margin:2px 0 8px; }
+  .dialog .bio { margin:0 0 12px; color:var(--ink); font-size:14px; line-height:1.4; }
   .dialog .mdl { font:12px ui-monospace, Consolas, monospace; color:var(--muted); overflow-wrap:anywhere; margin-bottom:8px; }
   .dialog .chip { display:inline-block; font:700 11px var(--serif); letter-spacing:1.5px; text-transform:uppercase; padding:2px 10px; border-radius:12px; border:1px solid var(--edge); color:var(--muted); }
   .dialog .chip[data-s="running"] { color:var(--ember); border-color:var(--ember); }
@@ -380,7 +238,7 @@
   .mapnote { position:absolute; z-index:3; left:14px; bottom:10px; font-size:12px; color:#2a2010; background:rgba(232,220,192,.88); padding:3px 10px; border-radius:3px; }
   @media (max-width:700px) {
     .scene, .viewport .hall { height:520px; }
-    .hero { left:-4%; height:300px; } .dialog { left:10px; right:10px; top:auto; bottom:10px; width:auto; padding:10px 12px; } .dialog .nm { font-size:20px; } .dialog .say { max-height:120px; font-size:14px; }
+    .hero { left:-4%; height:300px; } .dialog { left:10px; right:10px; top:auto; bottom:10px; transform:none; width:auto; padding:10px 12px; } .dialog .nm { font-size:20px; } .dialog .say { max-height:120px; font-size:14px; }
     .nav { width:36px; height:36px; font-size:22px; line-height:30px; } .maptitle { font-size:13px; letter-spacing:2px; padding:4px 14px; }
     .node { width:50px; margin:-25px 0 0 -25px; } .node .face { width:44px; height:44px; } .node .lb { font-size:9px; }
   }
@@ -394,7 +252,35 @@
   .tour-btns .skip { margin-left:auto; background:none; border:none; box-shadow:none; color:var(--muted); text-decoration:underline; font:600 12px var(--serif); letter-spacing:1px; padding:6px; }
   .tour-hl { outline:3px solid var(--gold); outline-offset:6px; border-radius:6px; animation:hlpulse 1.6s ease-in-out infinite; }
   @keyframes hlpulse { 50% { outline-color:var(--ember); box-shadow:0 0 28px rgba(232,145,63,.45); } }
-  @media (prefers-reduced-motion: reduce) { .scene.in-r, .scene.in-l, .world.arrive .viewport, .hero, .fxlayer .p, .dialog .say, .tour-card, .tour-hl, .node.here::before { animation:none !important; } }
+  @media (prefers-reduced-motion: reduce) { .scene.in-r, .scene.in-l, .world.arrive .viewport, .hero, .dialog .say, .tour-card, .tour-hl, .node.here::before { animation:none !important; } }
+
+  /* ================= theme: charcoal smoke and fire light ================= */
+  :root { --bg:#0d0b0c; --card:#1c1718; --card2:#262021; --line:#3f3535; --edge:#85766f; --ember:#ff8a3a; }
+  body { background:
+           radial-gradient(ellipse at 50% 120%, rgba(235,95,20,.36), transparent 52%),
+           radial-gradient(ellipse at 50% -14%, rgba(130,76,44,.38), transparent 62%),
+           repeating-linear-gradient(0deg, rgba(0,0,0,.16) 0 2px, transparent 2px 64px),
+           repeating-linear-gradient(90deg, rgba(0,0,0,.10) 0 2px, transparent 2px 128px), var(--bg);
+         background-attachment:fixed; }
+  body::after { content:""; position:fixed; left:0; right:0; bottom:0; height:34vh; z-index:-1; pointer-events:none;
+         background:linear-gradient(transparent, rgba(255,120,30,.16)); animation:lava 3.4s ease-in-out infinite alternate; }
+  @keyframes lava { from { opacity:.55; } to { opacity:1; } }
+  h1 { color:transparent; background:linear-gradient(#ffe9b0 10%, #f5b04a 48%, #d9651f 92%); -webkit-background-clip:text; background-clip:text;
+       text-shadow:none; animation:torchf 4s ease-in-out infinite; }
+  body.mood-running h1 { animation-duration:1.3s; }
+  @keyframes torchf { 0%,100% { filter:drop-shadow(0 0 10px var(--glow)); } 45% { filter:drop-shadow(0 0 24px var(--glow)); } 70% { filter:drop-shadow(0 0 15px var(--glow)); } }
+  h2 { text-shadow:0 0 14px rgba(232,145,63,.25); }
+  .judge, .dialog, .versions, details { border-color:#5a4a42; }
+  .judge { background:linear-gradient(#2a2223, #1b1617); }
+  /* past runs: the buttons sit on the right of each row */
+  .hist { list-style:none; padding:0; margin:12px 0 0; }
+  .hist li.hrow { display:flex; align-items:center; gap:14px; margin:8px 0; padding:8px 12px; border:1px solid var(--line); border-radius:4px; background:linear-gradient(#211b1c, #181314); }
+  .hist .htxt { flex:1 1 auto; min-width:0; overflow-wrap:anywhere; }
+  .hist .hbtn { display:flex; gap:8px; margin-left:auto; flex:0 0 auto; }
+  @media (max-width:560px) { .hist li.hrow { flex-wrap:wrap; } .hist .hbtn { margin-left:0; } }
+  .hero img.art { height:100%; width:auto; display:block; filter:drop-shadow(0 8px 14px rgba(0,0,0,.7)); }
+  .face img.art { width:100%; height:100%; object-fit:cover; object-position:50% 8%; display:block; }
+  .hero svg { filter:drop-shadow(0 10px 14px rgba(0,0,0,.7)); }
 </style>
 <link rel="stylesheet" href="/static/portraits.css">
 </head>
@@ -410,20 +296,6 @@
     <button id="skip" class="skip">Skip</button>
   </div>
 </div>
-<div id="dragon"><svg viewBox="-30 -60 280 190" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-  <g fill="#0e1015" stroke="#d1a954" stroke-width="1.6" stroke-linejoin="round">
-    <g transform="translate(112 56) scale(.82)" opacity=".7"><g>
-      <path d="M0 0 L-52 -84 L-48 -52 L-68 -62 L-58 -34 L-80 -40 L-50 -12 L-20 4 Z"/>
-      <animateTransform attributeName="transform" type="rotate" values="10;-22;10" dur=".9s" repeatCount="indefinite" begin="-.3s"/></g></g>
-    <path d="M4 102 C30 96 52 82 70 72 C90 62 112 58 132 56 C146 54 154 40 160 30 L176 22 L196 24 L202 31 L188 35 L176 37 C170 47 164 60 156 72 C140 84 112 84 92 84 C70 92 40 104 4 102 Z"/>
-    <path d="M178 22 L170 8 L186 20 Z"/>
-    <path d="M98 82 L92 100 L104 93 L110 82 Z"/><path d="M124 80 L122 98 L132 91 L136 79 Z"/>
-    <g transform="translate(124 58)"><g>
-      <path d="M0 0 L-52 -84 L-48 -52 L-68 -62 L-58 -34 L-80 -40 L-50 -12 L-20 4 Z"/>
-      <animateTransform attributeName="transform" type="rotate" values="12;-20;12" dur=".9s" repeatCount="indefinite"/></g></g>
-  </g>
-  <circle cx="186" cy="28" r="1.8" fill="#e8913f"/>
-</svg></div>
 <main>
   <header>
     <svg class="throne" viewBox="0 0 160 210" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -446,15 +318,7 @@
     <nav class="mapbar" id="mapbar" aria-label="Stops: the map, seven characters, and the courtroom"></nav>
     <div class="viewport" id="viewport">
       <div class="scene" id="scene"></div>
-      <div class="hall" id="hall" hidden tabindex="0" aria-label="The courtroom: four advocates and three judges. Drag to turn the room, scroll to zoom, click a figure to face it, double-click to visit its scene.">
-        <div class="cam" id="cam"><div class="room" id="room"></div></div>
-    <div class="hud">
-      <span class="hint">Drag to turn and tilt · scroll to zoom · click a figure</span>
-      <button id="orbit" aria-pressed="true">Auto-turn: on</button>
-      <button id="zoomin" aria-label="Zoom in">+</button><button id="zoomout" aria-label="Zoom out">−</button>
-      <button id="resetview">Reset view</button>
-    </div>
-      </div>
+      <div class="hall" id="hall" hidden aria-label="Courtroom"></div>
       <button class="nav prev" id="prev" aria-label="Previous stop">&#8249;</button>
       <button class="nav next" id="next" aria-label="Next stop">&#8250;</button>
     </div>
@@ -527,9 +391,9 @@ function el(tag, props = {}, ...kids) {
 }
 const para = (cls, text) => el("div", {class: cls}, text);
 
-// ---- atmosphere: embers, torch glow, the dragon. Driven by run state only, never by a verdict. ----
+// ---- atmosphere: embers and torch glow. Driven by run state only, never by a verdict. ----
 const MOODS = {
-  idle:     {glow: "#d1a954", n: 26, vy: -0.35, vx: 0.10, rgb: "232,145,63",  r: [1, 2.2]},
+  idle:     {glow: "#e8913f", n: 26, vy: -0.35, vx: 0.10, rgb: "232,145,63",  r: [1, 2.2]},
   running:  {glow: "#e8913f", n: 70, vy: -1.10, vx: 0.30, rgb: "255,150,60",  r: [1, 3.0]},
   complete: {glow: "#d1a954", n: 34, vy: -0.28, vx: 0.05, rgb: "230,190,100", r: [1, 2.4]},
   ash:      {glow: "#8a909e", n: 48, vy:  0.45, vx: 0.12, rgb: "160,165,175", r: [1, 2.6]},
@@ -537,7 +401,6 @@ const MOODS = {
 const reduceMotion = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
 let mood = "idle", parts = [], W = 0, H = 0, raf = 0;
 const cv = $("embers"), ctx = cv.getContext ? cv.getContext("2d") : null;
-const dragon = $("dragon");
 
 function setMood(m) {
   if (!MOODS[m]) m = "idle";
@@ -569,183 +432,66 @@ function tick() {
 function startEmbers() { if (reduceMotion || !ctx || raf) return; resize(); raf = requestAnimationFrame(tick); }
 function stopEmbers() { if (raf) cancelAnimationFrame(raf); raf = 0; }
 
-function dragonOnce() { if (reduceMotion) return; dragon.classList.remove("fly", "fly-loop"); void dragon.offsetWidth; dragon.dataset.stop = ""; dragon.classList.add("fly"); }
-function dragonLoop() { if (reduceMotion) return; dragon.classList.remove("fly", "fly-loop"); void dragon.offsetWidth; dragon.dataset.stop = ""; dragon.classList.add("fly-loop"); }
-function dragonStop() { dragon.dataset.stop = "1"; }  // finishes the pass it is on, then leaves
-dragon.addEventListener("animationend", () => dragon.classList.remove("fly"));
-dragon.addEventListener("animationiteration", () => { if (dragon.dataset.stop === "1") dragon.classList.remove("fly-loop"); });
 
 function applyRunMood(status) {
   const m = status === "running" ? "running" : status === "COMPLETE" ? "complete"
           : (status === "FAILED" || status === "PARTIAL") ? "ash" : "idle";
   if (m === mood) return;
-  const prev = mood; setMood(m);
-  if (m === "running") dragonLoop();
-  else { dragonStop(); if (m === "complete" && prev === "running") setTimeout(dragonOnce, 600); }
+  setMood(m);
 }
 window.addEventListener("resize", () => { if (raf) resize(); });
 document.addEventListener("visibilitychange", () => document.hidden ? stopEmbers() : startEmbers());
 
-// ---- the hall: a 360-degree room. Drag to turn, scroll to zoom, click a figure to face it. ----
-const CHAIR_SVG = `<svg class="chair-svg" viewBox="0 0 160 210" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-  <g fill="#14171e" stroke="#d1a954" stroke-width="2" stroke-linejoin="round">
-    <path d="M34 190 L34 84 Q34 26 80 6 Q126 26 126 84 L126 190 Z"/>
-    <path d="M50 190 L50 90 Q50 44 80 28 Q110 44 110 90 L110 190 Z" fill="#0b0d12"/>
-    <rect x="16" y="112" width="24" height="68" rx="3"/><rect x="120" y="112" width="24" height="68" rx="3"/>
-    <rect x="28" y="150" width="104" height="22" rx="2"/>
-    <rect x="12" y="176" width="136" height="12"/><rect x="2" y="188" width="156" height="14"/>
-  </g>
-  <g stroke="#d1a954" stroke-width="1.2" fill="none" opacity=".6"><path d="M80 12 L80 40"/><path d="M62 70 L62 140"/><path d="M98 70 L98 140"/></g>
-  <path d="M80 2 L86 12 L80 22 L74 12 Z" fill="#d1a954"/>
-</svg>`;
-// [x, z, height of the floor under the feet]; judges stand on the dais at the back, defence left, prosecution right.
-const SPOTS = {
-  judge_a:[-250,-310,-46], judge_b:[0,-345,-46], judge_c:[250,-310,-46],
-  jon:[-340,-10,0], tyrion:[-235,165,0], daenerys:[340,-10,0], grey_worm:[220,165,0],
-};
+// ---- the courtroom cast ----
 const SIDE = {jon:"Defence", tyrion:"Defence", daenerys:"Prosecution", grey_worm:"Prosecution"};
-const WALLS = [
-  {w:[-480,-75,330], h:[[-600,"#2d3550"],[504,"#4a3d22"]], t:[-720,-300,300,720]},
-  {w:[-300,220], h:[[-60,"#3b2a40"]], t:[-560,560]},
-  {door:true, h:[[-600,"#4a3d22"],[504,"#2d3550"]], t:[-420,420]},
-  {w:[-250,250], h:[[0,"#2d3550"]], t:[-560,560]},
-];
-const VIEW0 = {yaw:10, pit:19, cam:340};
-const VIEW = {...VIEW0, auto:!reduceMotion, tgt:null, drag:null, vy:0, idle:0};
-const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-function at(parent, cls, left, extra) { const d = el("div", {class: cls}); if (left !== undefined) d.style.left = "calc(50% + " + left + "px)"; if (extra) d.style.cssText += extra; parent.append(d); return d; }
-function buildHall() {
-  const room = $("room");
-  room.append(el("div", {class: "floor"}), el("div", {class: "ceil"}));
-  const dais = [["dtop", ""], ["dfront", ""],
-    ["dside", "transform:translate3d(-430px,0,-345px) rotateY(90deg)"], ["dside", "transform:translate3d(430px,0,-345px) rotateY(90deg)"]];
-  dais.forEach(([c, t]) => { const d = el("div", {class: c}); if (t) d.style.cssText = t; room.append(d); });
-  WALLS.forEach((cfg, k) => {
-    const w = el("div", {class: "wall"}); w.style.transform = `rotateY(${k * 90}deg) translateZ(-760px)`;
-    (cfg.w || []).forEach(x => at(w, "win", x));
-    if (cfg.door) at(w, "door");
-    (cfg.h || []).forEach(([x, c]) => { const d = at(w, "hang", x); d.style.setProperty("--c", c); d.style.animationDelay = (-Math.abs(x) % 5) + "s"; });
-    (cfg.t || []).forEach(x => at(w, "torch", x).append(el("i")));
-    room.append(w);
-  });
-  // the brazier at the centre: it burns higher while a run is going
-  const br = el("div", {class: "spot brazier"}); br.style.setProperty("--z", 70);
-  const bp = el("div", {class: "bb"}); bp.append(el("div", {class: "flame"}), el("div", {class: "bowl"}));
-  br.append(bp); room.append(br);
-  const sc = el("div", {class: "spot scrollc"}); sc.style.setProperty("--z", 70); sc.style.setProperty("--y", -174);
-  const sp = el("div", {class: "bb"}); sp.append(el("div", {class: "scroll"}, "The charge", el("small", {}, "TRB-JS-001")));
-  sc.append(sp); room.append(sc);
-  for (let i = 0; i < 30; i++) {   // embers drifting up through the room
-    const m = el("div", {class: "spot"}); m.style.setProperty("--x", Math.round((Math.random() - .5) * 1300)); m.style.setProperty("--z", Math.round((Math.random() - .5) * 1300));
-    const p = el("div", {class: "bb"}), d = el("i", {class: "mote"});
-    d.style.setProperty("--dur", (6 + Math.random() * 7).toFixed(1) + "s"); d.style.setProperty("--dl", "-" + (Math.random() * 10).toFixed(1) + "s");
-    d.style.setProperty("--dx", Math.round((Math.random() - .5) * 90) + "px"); d.style.setProperty("--sz", (2 + Math.random() * 3).toFixed(1) + "px");
-    p.append(d); m.append(p); room.append(m);
-  }
-  ORDER.forEach((id, i) => {
-    const isJudge = id in JUD, name = isJudge ? JUD[id][0] : ADV[id][0], role = isJudge ? JUD[id][1] : SIDE[id];
-    const f = el("div", {class: "fig"});
-    f.dataset.id = id; f.dataset.status = "idle";
-    f.style.setProperty("--x", SPOTS[id][0]); f.style.setProperty("--z", SPOTS[id][1]); f.style.setProperty("--y", SPOTS[id][2]);
-    f.style.setProperty("--dl", (-i * 0.8).toFixed(1) + "s"); f.style.setProperty("--dur", (3.6 + (i % 3) * 0.6).toFixed(1) + "s");
-    const person = el("div", {class: "bb"});
-    if (isJudge) { const c = el("div", {class: "chair"}); c.insertAdjacentHTML("beforeend", CHAIR_SVG); person.append(c); }
-    const body = el("div", {class: "body"}); body.append(portrait(id));
-    person.append(body, el("div", {class: "mark"}, "·"), el("div", {class: "plate"}, name, el("small", {}, role), el("span", {class: "mdl"}, "")));
-    f.append(el("div", {class: "ring"}), person); f.title = name + " (" + role + ")";
-    room.append(f);
-  });
-  fitHall(); setView(); initView();
-}
-function fitHall() {
-  const u = clamp($("viewport").clientWidth / 1000, .55, 1);
-  VIEW0.cam = Math.round(340 + (1 - u) * 300);
-  if (!VIEW.moved) VIEW.cam = VIEW0.cam;
-}
-function setView() {
-  const r = $("room");
-  r.style.setProperty("--yaw", VIEW.yaw.toFixed(2) + "deg"); r.style.setProperty("--pit", VIEW.pit.toFixed(2) + "deg");
-  r.style.transform = `translateZ(${(-VIEW.cam).toFixed(1)}px) rotateX(${(-VIEW.pit).toFixed(2)}deg) rotateY(${VIEW.yaw.toFixed(2)}deg)`;
-}
-function faceFigure(id) {
-  const [x, z] = SPOTS[id];
-  // put the figure at the far side of the view, so the room is seen across it
-  VIEW.tgt = {yaw: (Math.atan2(-x, z) * 180 / Math.PI + 180 + 360) % 360, pit: 14, cam: 230}; VIEW.moved = true;
-  document.querySelectorAll(".fig.focus").forEach(n => n.classList.remove("focus"));
-  const f = document.querySelector(`.fig[data-id="${id}"]`); if (f) { f.classList.add("focus"); setTimeout(() => f.classList.remove("focus"), 3500); }
-}
-function initView() {
-  const h = $("hall");
-  let last = 0, live = false, onScreen = true;
-  const bump = () => { VIEW.idle = performance.now(); };
-  function frame(t) {
-    if (!live) return;
-    const dt = Math.min(50, t - last || 16); last = t;
-    if (VIEW.tgt) {
-      const T = VIEW.tgt, d = ((T.yaw - VIEW.yaw + 540) % 360) - 180, k = Math.min(1, dt * 0.006);
-      VIEW.yaw += d * k; VIEW.pit += (T.pit - VIEW.pit) * k; VIEW.cam += (T.cam - VIEW.cam) * k;
-      if (Math.abs(d) < .3 && Math.abs(T.cam - VIEW.cam) < 2) VIEW.tgt = null;
-    } else if (!VIEW.drag) {
-      if (Math.abs(VIEW.vy) > 0.02) { VIEW.yaw += VIEW.vy; VIEW.vy *= 0.94; }
-      else if (VIEW.auto && t - VIEW.idle > 2500) VIEW.yaw += dt * 0.006;
-    }
-    VIEW.yaw = ((VIEW.yaw % 360) + 360) % 360; setView();
-    requestAnimationFrame(frame);
-  }
-  const go = () => { const want = onScreen && !document.hidden; if (want && !live) { live = true; last = 0; requestAnimationFrame(frame); } else if (!want) live = false; };
-  if ("IntersectionObserver" in window) new IntersectionObserver(es => { onScreen = es[0].isIntersecting; go(); }).observe(h);
-  document.addEventListener("visibilitychange", go); go();
+const CAST_STATUS = {idle:"Ready", waiting:"Waiting", running:"Running", done:"Done",
+  failed:"Failed", not_run:"Not run"};
 
-  h.addEventListener("pointerdown", e => {
-    if (e.target.closest && e.target.closest(".hud")) return;
-    VIEW.drag = {x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, t: e.target}; VIEW.tgt = null; VIEW.vy = 0; VIEW.moved = true; bump();
-    try { h.setPointerCapture(e.pointerId); } catch (x) {}
-    h.classList.add("grab");
-  });
-  h.addEventListener("pointermove", e => {
-    const d = VIEW.drag; if (!d) return;
-    const dx = e.clientX - d.x, dy = e.clientY - d.y; d.x = e.clientX; d.y = e.clientY;
-    VIEW.yaw += dx * 0.4; VIEW.vy = dx * 0.4 * 0.6 + VIEW.vy * 0.4; VIEW.pit = clamp(VIEW.pit + dy * 0.22, 3, 62); bump(); setView();
-  });
-  const up = e => {
-    const d = VIEW.drag; if (!d) return;
-    VIEW.drag = null; h.classList.remove("grab"); bump();
-    if (Math.hypot(e.clientX - d.sx, e.clientY - d.sy) < 6 && d.t && d.t.closest) { const f = d.t.closest(".fig"); if (f && f.dataset.id) faceFigure(f.dataset.id); }
-  };
-  h.addEventListener("pointerup", up); h.addEventListener("pointercancel", up);
-  h.addEventListener("wheel", e => {
-    const c = clamp(VIEW.cam + e.deltaY * 0.4, 140, 640);
-    if (c !== VIEW.cam) { VIEW.cam = c; VIEW.tgt = null; VIEW.moved = true; bump(); setView(); e.preventDefault(); }
-  }, {passive: false});
-  h.addEventListener("keydown", e => {
-    const k = e.key, m = {ArrowLeft:[-8,0,0], ArrowRight:[8,0,0], ArrowUp:[0,-4,0], ArrowDown:[0,4,0], "+":[0,0,-40], "=":[0,0,-40], "-":[0,0,40]}[k];
-    if (k === "Home") { VIEW.tgt = {...VIEW0}; e.preventDefault(); return; }
-    if (!m) return; e.preventDefault(); VIEW.tgt = null; VIEW.moved = true; bump();
-    VIEW.yaw += m[0]; VIEW.pit = clamp(VIEW.pit + m[1], 3, 62); VIEW.cam = clamp(VIEW.cam + m[2], 140, 640); setView();
-  });
-  $("orbit").onclick = () => { VIEW.auto = !VIEW.auto; $("orbit").textContent = "Auto-turn: " + (VIEW.auto ? "on" : "off"); $("orbit").setAttribute("aria-pressed", VIEW.auto); };
-  $("orbit").textContent = "Auto-turn: " + (VIEW.auto ? "on" : "off"); $("orbit").setAttribute("aria-pressed", VIEW.auto);
-  $("zoomin").onclick = () => { VIEW.tgt = null; VIEW.moved = true; VIEW.cam = clamp(VIEW.cam - 60, 140, 640); setView(); };
-  $("zoomout").onclick = () => { VIEW.tgt = null; VIEW.moved = true; VIEW.cam = clamp(VIEW.cam + 60, 140, 640); setView(); };
-  $("resetview").onclick = () => { VIEW.tgt = {...VIEW0}; VIEW.moved = false; bump(); };
+function buildHall() {
+  function member(id) {
+    const card = el("li", {class: "cast-member"},
+      portrait(id),
+      el("strong", {class: "cast-name"}, nameOf(id)),
+      el("span", {class: "cast-status"}, CAST_STATUS.idle),
+      el("span", {class: "mdl"}));
+    card.dataset.id = id;
+    card.dataset.status = "idle";
+    return card;
+  }
+  function group(title, ids, style = "") {
+    return el("section", {class: "cast-group " + style},
+      el("h3", {}, title),
+      el("ul", {}, ...ids.map(member)));
+  }
+  const advocates = Object.keys(ADV);
+  $("hall").append(el("div", {class: "cast"},
+    group("Judges", Object.keys(JUD), "cast-bench"),
+    el("div", {class: "cast-counsel"},
+      group("Defence", advocates.filter(id => SIDE[id] === "Defence")),
+      group("Prosecution", advocates.filter(id => SIDE[id] === "Prosecution")))));
 }
-const MARK = {idle: "·", waiting: "·", running: "···", done: "✓", failed: "✕", not_run: "–"};
+
 function updateHall(state) {
-  const v2 = (state.version || 1) === 2;
-  for (const grp of ["advocates", "judges"])
-    for (const id in state[grp]) {
-      const slot = state[grp][id], f = document.querySelector(`.fig[data-id="${id}"]`);
-      if (!f) continue;
-      f.dataset.status = slot.status;
-      f.style.setProperty("--accent", v2 ? BANNER[ORDER.indexOf(id)] : "#d1a954");
-      f.querySelector(".mark").textContent = MARK[slot.status] || "·";
-      f.querySelector(".mdl").textContent = slot.model || "";
-      f.title = f.title.split(" — ")[0] + (slot.model ? " — " + slot.model : "") + " [" + slot.status.replace("_", " ") + "]";
-    }
-  LAST = state; updateScene();
+  for (const card of $("hall").querySelectorAll(".cast-member")) {
+    const id = card.dataset.id;
+    const slot = state.advocates[id] || state.judges[id];
+    card.dataset.status = slot.status;
+    card.querySelector(".cast-status").textContent = CAST_STATUS[slot.status];
+    card.querySelector(".mdl").textContent = slot.model || "";
+  }
+  LAST = state;
+  updateScene();
 }
-function resetHall() { document.querySelectorAll(".fig[data-id]").forEach(f => { f.dataset.status = "idle"; f.querySelector(".mark").textContent = "·"; f.querySelector(".mdl").textContent = ""; f.style.removeProperty("--accent"); }); LAST = null; updateScene(); }
-window.addEventListener("resize", () => fitHall());
+
+function resetHall() {
+  for (const card of $("hall").querySelectorAll(".cast-member")) {
+    card.dataset.status = "idle";
+    card.querySelector(".cast-status").textContent = CAST_STATUS.idle;
+    card.querySelector(".mdl").textContent = "";
+  }
+  LAST = null;
+  updateScene();
+}
 
 // the rest of the page: sections slide in as they come into view; verdict cards rise once each
 (function () {
@@ -761,8 +507,34 @@ function rise(card, key, i) { if (risen.has(key)) return; risen.add(key); card.s
 
 // ================= the characters: original illustrated figures (storybook style) =================
 const CHAR = {
-  jon:{title:"The Warden"}, tyrion:{title:"The Counsellor"}, daenerys:{title:"The Claimant"}, grey_worm:{title:"The Sentinel"},
-  judge_a:{title:"The Lawgiver"}, judge_b:{title:"The Balancer"}, judge_c:{title:"The Lantern-bearer"},
+  jon: {
+    title: "The Warden",
+    bio: "A former commander of the Night’s Watch, Jon is torn between loyalty to Daenerys and his duty to protect others. He argues that killing her was a last resort.",
+  },
+  tyrion: {
+    title: "The Counsellor",
+    bio: "Daenerys’s former adviser helped bring her to power. After King’s Landing fell, Tyrion urged Jon to act and must now defend that advice.",
+  },
+  daenerys: {
+    title: "The Claimant",
+    bio: "Daenerys survived exile, freed enslaved people, and destroyed King’s Landing after it surrendered. She argues that Jon had no authority to kill her.",
+  },
+  grey_worm: {
+    title: "The Sentinel",
+    bio: "Freed from slavery by Daenerys, Grey Worm commands the Unsullied. After arresting Jon, he demands to know who gave Jon the right to decide her fate.",
+  },
+  judge_a: {
+    title: "The Lawgiver",
+    bio: "Drawing on Kant, this judge asks whether Jon acted on a rule everyone could follow, respected those involved, and had the authority to use force.",
+  },
+  judge_b: {
+    title: "The Balancer",
+    bio: "Drawing on Mill, this judge weighs the likely harms of acting and waiting, using what Jon knew at the time and considering less violent options.",
+  },
+  judge_c: {
+    title: "The Lantern-bearer",
+    bio: "Drawing on Arendt, this judge asks whose voices still counted and who took responsibility when Daenerys and Jon each chose violence.",
+  },
 };
 const LOOK = {
   jon:{skin:"#e2b793", hair:"#2b1d16", hs:"curly", beard:"stubble", hood:true, cloak:"#3d5a4c", top:"#7a5532", under:"#9aa0aa", trim:"#c9a14a", pants:"#3a3f4c", boots:"#3b2a1c", prop:"sword", mouth:"stern", back:"forest"},
@@ -777,7 +549,7 @@ function shade(hex, a) {
   const n = parseInt(hex.slice(1), 16), f = c => Math.round(a < 0 ? c * (1 + a) : c + (255 - c) * a);
   return "#" + [n >> 16, (n >> 8) & 255, n & 255].map(c => f(c).toString(16).padStart(2, "0")).join("");
 }
-function charSvg(id, head) {
+function charSvgOld(id, head) {
   const L = LOOK[id], k = id + (head ? "h" : "f"), ink = "#1a120b", sc = L.scale || 1;
   const S = `stroke="${ink}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"`;
   const lg = (n, c) => `<linearGradient id="${k}${n}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${shade(c, .2)}"/><stop offset=".55" stop-color="${c}"/><stop offset="1" stop-color="${shade(c, -.4)}"/></linearGradient>`;
@@ -785,7 +557,20 @@ function charSvg(id, head) {
   let d = `<defs>${lg("t", top)}${lg("k", L.cloak || top)}${lg("p", L.pants || top)}${lg("b", L.boots || "#2a1f16")}${lg("a", L.armor || top)}${lg("m", L.helm || "#b58f4e")}
     <radialGradient id="${k}s" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="${shade(skin, .22)}"/><stop offset=".6" stop-color="${skin}"/><stop offset="1" stop-color="${shade(skin, -.3)}"/></radialGradient>
     <radialGradient id="${k}g" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffd27a" stop-opacity=".95"/><stop offset="1" stop-color="#ffd27a" stop-opacity="0"/></radialGradient></defs>`;
-  let b = `<ellipse cx="100" cy="392" rx="66" ry="9" fill="rgba(0,0,0,.35)"/>`;
+  d = d.replace("</defs>", `<filter id="${k}pf" x="-8%" y="-4%" width="116%" height="108%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency=".05" numOctaves="2" seed="5" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="1.6" xChannelSelector="R" yChannelSelector="G" result="d"/>
+      <feGaussianBlur in="SourceAlpha" stdDeviation="3.4" result="bl"/>
+      <feDiffuseLighting in="bl" surfaceScale="6" diffuseConstant="1.05" lighting-color="#fff1dc" result="lit"><feDistantLight azimuth="215" elevation="48"/></feDiffuseLighting>
+      <feComponentTransfer in="lit" result="lit2"><feFuncR type="linear" slope="1.3"/><feFuncG type="linear" slope="1.3"/><feFuncB type="linear" slope="1.3"/></feComponentTransfer>
+      <feBlend in="d" in2="lit2" mode="multiply" result="m"/><feComposite in="m" in2="d" operator="in" result="shaded"/>
+      <feOffset in="SourceAlpha" dx="-5" dy="0" result="o"/><feComposite in="SourceAlpha" in2="o" operator="out" result="rimA"/>
+      <feFlood flood-color="#ff8a3a" flood-opacity=".9"/><feComposite in2="rimA" operator="in" result="rim"/><feGaussianBlur in="rim" stdDeviation="1.4" result="rimb"/>
+      <feComposite in="rimb" in2="shaded" operator="in" result="rimin"/>
+      <feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="9" result="g"/>
+      <feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  .55 0 0 0 -.2" result="ga"/><feComposite in="ga" in2="shaded" operator="in" result="grain"/>
+      <feMerge><feMergeNode in="shaded"/><feMergeNode in="rimin"/><feMergeNode in="grain"/></feMerge></filter></defs>`);
+  let b = `<ellipse cx="100" cy="392" rx="66" ry="9" fill="rgba(0,0,0,.4)"/>`;
   if (L.cloak || L.hood) { const y = L.cloakLen || 372; b += `<path d="M58 118 Q28 ${y * .6} 38 ${y} L162 ${y} Q172 ${y * .6} 142 118 Z" fill="${u("k")}" ${S}/>`; }
   if (L.hood) b += `<path d="M64 74 Q58 20 100 16 Q142 20 136 74 Q140 114 126 128 L74 128 Q60 114 64 74Z" fill="${u("k")}" ${S}/><path d="M100 18 Q110 4 128 8 Q116 16 112 24Z" fill="${u("k")}" ${S}/>`;
   if (L.robe) {
@@ -805,7 +590,10 @@ function charSvg(id, head) {
     b += `<rect x="50" y="206" width="100" height="13" fill="#3a2616" ${S}/><rect x="93" y="204" width="14" height="17" rx="2" fill="${L.trim}" ${S}/>`;
     if (L.chain) b += `<path d="M76 122 Q100 168 124 122" fill="none" stroke="#d1a954" stroke-width="3.5"/><circle cx="100" cy="158" r="7" fill="#d1a954" ${S}/>`;
   }
-  b += `<path d="M60 126 Q56 176 58 226" stroke="rgba(255,255,255,.25)" stroke-width="3" fill="none"/>`;
+  b += `<path d="M60 126 Q56 176 58 226" stroke="rgba(255,255,255,.28)" stroke-width="3" fill="none"/>`;
+  b += L.robe
+    ? `<path d="M72 230 Q66 300 60 376 M126 230 Q134 300 144 376 M88 236 Q86 300 84 380 M114 236 Q118 300 120 380" stroke="rgba(0,0,0,.22)" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M66 150 Q62 190 66 214" stroke="rgba(255,255,255,.18)" stroke-width="4" fill="none"/><path d="M70 126 Q100 140 130 126" stroke="rgba(0,0,0,.3)" stroke-width="5" fill="none"/>`
+    : `<path d="M70 140 Q74 190 68 226 M126 140 Q122 190 132 226" stroke="rgba(0,0,0,.22)" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M76 238 L74 330 M124 238 L128 330" stroke="rgba(0,0,0,.2)" stroke-width="4" fill="none"/><path d="M62 150 Q60 186 62 214" stroke="rgba(255,255,255,.16)" stroke-width="4" fill="none"/>`;
   // prop and arms
   const sleeve = shade(top, -.08), arm = (p, hx, hy) => `<path d="${p}" fill="none" stroke="${ink}" stroke-width="25" stroke-linecap="round"/><path d="${p}" fill="none" stroke="${sleeve}" stroke-width="20" stroke-linecap="round"/><circle cx="${hx}" cy="${hy}" r="9" fill="${u("s")}" ${S}/>`;
   const leftArm = arm("M60 130 Q40 174 50 212", 50, 218);
@@ -834,8 +622,14 @@ function charSvg(id, head) {
     <path d="M81 60 Q88 56 95 59 M105 59 Q112 56 119 60" stroke="${ink}" stroke-width="2.6" fill="none" stroke-linecap="round"/>
     <path d="M100 70 Q95 82 102 84" stroke="${shade(skin, -.4)}" stroke-width="2" fill="none" stroke-linecap="round"/>
     <path d="${mo}" stroke="#5a2a22" stroke-width="2.4" fill="none" stroke-linecap="round"/>
-    <ellipse cx="82" cy="82" rx="7" ry="4" fill="#e07a6a" opacity=".16"/><ellipse cx="118" cy="82" rx="7" ry="4" fill="#e07a6a" opacity=".16"/>`;
+    <ellipse cx="82" cy="82" rx="7" ry="4" fill="#e07a6a" opacity=".16"/><ellipse cx="118" cy="82" rx="7" ry="4" fill="#e07a6a" opacity=".16"/>
+    <circle cx="90.4" cy="66.8" r="1.1" fill="#fff"/><circle cx="114.4" cy="66.8" r="1.1" fill="#fff"/>
+    <path d="M82 65 Q88 62.5 94 65 M106 65 Q112 62.5 118 65" stroke="${ink}" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <path d="M82 71.5 Q88 74 94 71.5 M106 71.5 Q112 74 118 71.5" stroke="rgba(0,0,0,.3)" stroke-width="1.4" fill="none"/>
+    <path d="M94 96 Q100 99 106 96" stroke="rgba(150,50,40,.55)" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+    <path d="M78 84 Q84 104 100 99 Q118 104 122 84 Q116 100 100 94 Q86 100 78 84Z" fill="rgba(0,0,0,.14)"/>`;
   if (L.specs) b += `<circle cx="88" cy="68" r="9" fill="rgba(255,255,255,.14)" stroke="${ink}" stroke-width="2"/><circle cx="112" cy="68" r="9" fill="rgba(255,255,255,.14)" stroke="${ink}" stroke-width="2"/><path d="M97 68 L103 68" stroke="${ink}" stroke-width="2"/>`;
+  if (L.hs) b += `<path d="M80 40 Q100 34 120 40" stroke="${shade(hair, .35)}" stroke-width="3" fill="none" stroke-linecap="round" opacity=".7"/>`;
   if (L.hs === "short" || L.hs === "braid" || L.hs === "bun") b += `<path d="M73 62 Q70 28 100 28 Q130 28 127 62 Q120 46 100 45 Q80 46 73 62Z" fill="${hair}" ${S}/>`;
   if (L.hs === "bun") b += `<circle cx="100" cy="24" r="12" fill="${hair}" ${S}/><path d="M92 30 L108 18" stroke="#d1a954" stroke-width="3" stroke-linecap="round"/>`;
   if (L.hs === "curly") b += [[78, 46], [89, 36], [101, 32], [113, 36], [123, 46], [73, 60], [127, 60], [86, 48], [116, 48]].map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="10" fill="${hair}" ${S}/>`).join("");
@@ -845,50 +639,108 @@ function charSvg(id, head) {
   if (L.cap && L.beard === "long") b += `<path d="M74 40 L80 20 L120 20 L126 40Z" fill="${L.cap}" ${S}/><ellipse cx="100" cy="41" rx="34" ry="7" fill="${shade(L.cap, .15)}" ${S}/>`;
   else if (L.cap) b += `<path d="M73 52 Q73 24 100 24 Q127 24 127 52 Q100 44 73 52Z" fill="${L.cap}" ${S}/>`;
   if (sc !== 1) b = `<g transform="translate(100 392) scale(${sc}) translate(-100 -392)">${b}</g>`;
+  b = `<g filter="url(#${k}pf)">${b}</g>`;
   const cy = Math.round(392 - 330 * sc), vb = head ? `52 ${cy - 70} 96 110` : "-10 -16 230 416";
   return `<svg viewBox="${vb}" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" ${head ? 'preserveAspectRatio="xMidYMid slice"' : ""}>${d}${b}</svg>`;
 }
 
-// ---- painted backdrops (original scenery) ----
-const pine = (x, y, sc, c) => `<g transform="translate(${x} ${y}) scale(${sc})"><rect x="-6" y="-4" width="12" height="22" fill="#3b2a1c"/><path d="M0 -130 L32 -66 L14 -66 L44 -4 L-44 -4 L-14 -66 L-32 -66Z" fill="${c}"/></g>`;
-const cols = (xs, c, h) => xs.map(x => `<rect x="${x - 26}" y="40" width="52" height="${h}" fill="${c}"/><rect x="${x - 34}" y="30" width="68" height="16" fill="${shade(c, .15)}"/><rect x="${x - 34}" y="${40 + h}" width="68" height="16" fill="${shade(c, .15)}"/><path d="M${x - 10} 46 V${40 + h}M${x + 10} 46 V${40 + h}" stroke="rgba(0,0,0,.18)" stroke-width="4"/>`).join("");
-const BACK = {
-  forest: () => `<defs><linearGradient id="bf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#16213f"/><stop offset=".55" stop-color="#5f6c9e"/><stop offset="1" stop-color="#c9b8d8"/></linearGradient></defs>
-    <rect width="1000" height="600" fill="url(#bf)"/><circle cx="780" cy="120" r="70" fill="#f3ecd8" opacity=".18"/><circle cx="780" cy="120" r="44" fill="#f3ecd8" opacity=".92"/>
-    <path d="M0 380 L130 230 L250 340 L420 200 L590 350 L730 250 L890 360 L1000 290 L1000 600 L0 600Z" fill="#364066"/><path d="M0 420 L200 320 L360 400 L560 310 L760 410 L1000 330 L1000 600 L0 600Z" fill="#2b3453"/>
-    ${[60, 190, 880, 960, 740].map((x, i) => pine(x, 470 + (i % 2) * 12, .9 + (i % 3) * .2, "#1f3a33")).join("")}
-    <path d="M0 480 Q250 450 500 482 T1000 470 L1000 600 L0 600Z" fill="#dfe6f2"/><path d="M0 540 Q300 520 600 548 T1000 536 L1000 600 L0 600Z" fill="#c4cfe2"/>
-    ${[110, 330, 640, 820].map((x, i) => pine(x, 560, 1.5 + (i % 2) * .3, "#152b27")).join("")}`,
-  study: () => `<defs><linearGradient id="bs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a1a12"/><stop offset="1" stop-color="#4a2f1f"/></linearGradient><radialGradient id="bc" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffcf7a" stop-opacity=".7"/><stop offset="1" stop-color="#ffcf7a" stop-opacity="0"/></radialGradient></defs>
-    <rect width="1000" height="600" fill="url(#bs)"/>
-    ${[70, 190, 310].map(y => `<rect x="30" y="${y + 90}" width="940" height="10" fill="#6b4a2b"/>` + Array.from({length: 34}, (_, i) => `<rect x="${40 + i * 27.5}" y="${y + 8 + (i * 7) % 18}" width="${16 + (i * 5) % 9}" height="${82 - (i * 7) % 18}" fill="${["#7a2e2e", "#2e4a6a", "#3f6a4a", "#8a6a2e", "#5a3a6a"][i % 5]}" stroke="#1a120b"/>`).join("")).join("")}
-    <path d="M610 120 Q610 60 700 60 Q790 60 790 120 L790 330 L610 330Z" fill="#101a33" stroke="#6b4a2b" stroke-width="12"/><circle cx="700" cy="150" r="26" fill="#f3ecd8" opacity=".8"/>
-    <circle cx="260" cy="470" r="120" fill="url(#bc)"/><circle cx="800" cy="460" r="110" fill="url(#bc)"/><rect x="0" y="470" width="1000" height="130" fill="#3a2616"/><path d="M0 500 H1000 M0 540 H1000" stroke="rgba(0,0,0,.35)" stroke-width="3"/>`,
-  desert: () => `<defs><linearGradient id="bd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a1b3d"/><stop offset=".5" stop-color="#d9703a"/><stop offset="1" stop-color="#f2c27a"/></linearGradient></defs>
-    <rect width="1000" height="600" fill="url(#bd)"/><circle cx="640" cy="380" r="120" fill="#ffd9a0" opacity=".35"/><circle cx="640" cy="380" r="76" fill="#fff0c8"/>
-    <path d="M0 430 Q200 380 420 430 T1000 420 L1000 600 L0 600Z" fill="#b8683a"/>
-    ${[[120, 330, 170], [190, 350, 150], [860, 320, 180], [930, 345, 150]].map(([x, y, h]) => `<rect x="${x - 22}" y="${y}" width="44" height="${h}" fill="#7a3d28"/><path d="M${x - 22} ${y} l12 -14 l10 10 l12 -12 l10 16Z" fill="#7a3d28"/>`).join("")}
-    <path d="M0 500 Q250 450 520 505 T1000 490 L1000 600 L0 600Z" fill="#8f4a2c"/><path d="M0 560 Q300 530 600 570 T1000 556 L1000 600 L0 600Z" fill="#6d3822"/>`,
-  barracks: () => `<defs><linearGradient id="bb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#43506b"/><stop offset="1" stop-color="#d9b38c"/></linearGradient><pattern id="bp" width="80" height="40" patternUnits="userSpaceOnUse"><rect width="80" height="40" fill="#555a66"/><path d="M0 0H80M0 20H80M40 0V20M0 20V40M80 20V40" stroke="#2f323b" stroke-width="3" fill="none"/></pattern><radialGradient id="bg2" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffb347" stop-opacity=".6"/><stop offset="1" stop-color="#ffb347" stop-opacity="0"/></radialGradient></defs>
-    <rect width="1000" height="600" fill="url(#bb)"/><rect x="0" y="120" width="1000" height="350" fill="url(#bp)"/><rect x="0" y="120" width="1000" height="22" fill="#3a3d47"/>
-    ${[130, 880].map(x => `<rect x="${x - 4}" y="140" width="8" height="40" fill="#222"/><path d="M${x - 40} 180 H${x + 40} V330 L${x} 300 L${x - 40} 330Z" fill="#4a4f5a" stroke="#1a120b" stroke-width="3"/><path d="M${x - 24} 200 H${x + 24}" stroke="#b58f4e" stroke-width="5"/>`).join("")}
-    ${[300, 700].map(x => `<rect x="${x - 3}" y="210" width="6" height="40" fill="#555"/><circle cx="${x}" cy="200" r="46" fill="url(#bg2)"/><ellipse cx="${x}" cy="196" rx="9" ry="14" fill="#ffd27a"/>`).join("")}
-    <rect x="0" y="470" width="1000" height="130" fill="#3b3a40"/><path d="M0 500 H1000 M0 540 H1000 M250 470 V600 M600 470 V600 M900 470 V600" stroke="#24232a" stroke-width="3"/>`,
-  hallA: () => `<defs><linearGradient id="ba" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8b93a7"/><stop offset="1" stop-color="#cfd3dc"/></linearGradient></defs>
-    <rect width="1000" height="600" fill="url(#ba)"/>${cols([90, 280, 720, 910], "#e1e3ea", 400)}
-    <path d="M330 30 H670 V150 Q500 190 330 150Z" fill="#27407a" stroke="#1a120b" stroke-width="3"/><path d="M330 150 Q500 190 670 150" stroke="#d1a954" stroke-width="6" fill="none"/>
-    <path d="M0 470 H1000 V600 H0Z" fill="#8e94a6"/>${Array.from({length: 10}, (_, i) => `<path d="M${i * 100} 470 L${i * 100 - 60 + 100} 600" stroke="rgba(0,0,0,.2)" stroke-width="3"/>`).join("")}`,
-  hallB: () => `<defs><linearGradient id="bh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fd0cf"/><stop offset="1" stop-color="#e5f2ee"/></linearGradient></defs>
-    <rect width="1000" height="600" fill="url(#bh)"/><rect x="0" y="250" width="1000" height="140" fill="#3b8f95"/><path d="M0 300 Q125 288 250 300 T500 300 T750 300 T1000 300" stroke="rgba(255,255,255,.45)" stroke-width="4" fill="none"/>
-    <path d="M230 470 V200 Q230 60 360 60 Q490 60 490 200 V470Z M510 470 V200 Q510 60 640 60 Q770 60 770 200 V470Z" fill="none" stroke="#cfd6dc" stroke-width="22"/>${cols([60, 940], "#dde9e7", 400)}
-    <path d="M0 40 Q60 160 30 300 H130 Q100 160 150 40Z" fill="#1f6f6a" stroke="#1a120b" stroke-width="3"/><rect x="0" y="470" width="1000" height="130" fill="#6f8f8f"/>`,
-  hallC: () => `<defs><linearGradient id="bk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#150f22"/><stop offset="1" stop-color="#32204a"/></linearGradient><radialGradient id="bt" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffb347" stop-opacity=".55"/><stop offset="1" stop-color="#ffb347" stop-opacity="0"/></radialGradient></defs>
-    <rect width="1000" height="600" fill="url(#bk)"/>
-    ${[180, 500, 820].map(x => `<path d="M${x - 70} 470 V190 Q${x - 70} 80 ${x} 80 Q${x + 70} 80 ${x + 70} 190 V470Z" fill="#0c0816" stroke="#4b3470" stroke-width="10"/><path d="M${x} 80 V470 M${x - 70} 270 H${x + 70}" stroke="#4b3470" stroke-width="4"/>`).join("")}
-    ${[340, 660].map(x => `<circle cx="${x}" cy="250" r="90" fill="url(#bt)"/><rect x="${x - 4}" y="250" width="8" height="46" fill="#555"/><ellipse cx="${x}" cy="244" rx="10" ry="16" fill="#ffd27a"/>`).join("")}
-    <rect x="0" y="470" width="1000" height="130" fill="#241838"/><path d="M0 505 H1000 M0 545 H1000" stroke="rgba(0,0,0,.4)" stroke-width="3"/>`,
+
+// ================= mythic figures: heroic silhouettes, rim-lit, with glowing eyes and relics =================
+// Real artwork wins: if static/art/<id>.png exists it is shown instead of the drawn figure.
+const ART = {};
+const MYTH = {
+  jon:{rim:"#8fd8ff", glow:"#9fe4ff", cloth:"#26384a", cloak:"#16212c", trim:"#a9c2d2", head:"hood", eye:"#c8f3ff", item:"sword", fur:true, legs:true},
+  tyrion:{rim:"#ffc866", glow:"#ffd27a", cloth:"#40213a", cloak:"#26142a", trim:"#dcb24c", head:"hood", eye:"#ffe6a0", item:"tome", scale:.82, chain:true},
+  daenerys:{rim:"#ff8a3a", glow:"#ffa04c", cloth:"#5e1a1c", cloak:"#2e0f12", trim:"#e6b050", head:"crown", eye:"#ffd6a8", item:"flame", wide:true, hair:"#5a2418"},
+  grey_worm:{rim:"#ecc878", glow:"#ffdc90", cloth:"#2e323b", cloak:"#1a1c23", trim:"#bd934c", head:"helm", eye:"#ffd48a", item:"spear", legs:true, armor:true},
+  judge_a:{rim:"#a8c0ff", glow:"#c0d2ff", cloth:"#22346a", cloak:"#141c38", trim:"#dcc46c", head:"mitre", eye:"#e4ecff", item:"tablet"},
+  judge_b:{rim:"#84f0de", glow:"#b0fff2", cloth:"#175650", cloak:"#0c2b2b", trim:"#d4e0e4", head:"circlet", eye:"#dcfff8", item:"scales", hair:"#10100f"},
+  judge_c:{rim:"#d6b0ff", glow:"#ffca78", cloth:"#3e2466", cloak:"#1c1032", trim:"#dcb24c", head:"hood", eye:"#ffe4a8", item:"lantern"},
 };
-const FX = {forest: "snow", study: "dust", desert: "ember", barracks: "ember", hallA: "dust", hallB: "dust", hallC: "ember"};
+function mythSvg(id, head) {
+  const M = MYTH[id], k = id + (head ? "m" : "M"), sc = M.scale || 1, ink = "#07060a", G = `filter="url(#${k}g)"`;
+  const lg = (n, c1, c2) => `<linearGradient id="${k}${n}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient>`;
+  const d = `<defs>${lg("c", shade(M.cloak, .08), "#050407")}${lg("t", shade(M.cloth, .1), "#0b090d")}${lg("a", shade(M.cloth, .3), M.cloth)}${lg("m", "#e8edf2", "#6a7380")}
+    <radialGradient id="${k}u" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="${M.glow}" stop-opacity=".5"/><stop offset="1" stop-color="${M.glow}" stop-opacity="0"/></radialGradient>
+    <filter id="${k}g" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <filter id="${k}f" x="-10%" y="-6%" width="120%" height="112%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency=".04" numOctaves="2" seed="3" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2" result="d"/>
+      <feOffset in="SourceAlpha" dx="-5" dy="0" result="o"/><feComposite in="SourceAlpha" in2="o" operator="out" result="ra"/>
+      <feFlood flood-color="${M.rim}" flood-opacity=".95"/><feComposite in2="ra" operator="in" result="r"/><feGaussianBlur in="r" stdDeviation="1.3" result="rb"/><feComposite in="rb" in2="d" operator="in" result="rin"/>
+      <feOffset in="SourceAlpha" dx="4" dy="1" result="o2"/><feComposite in="SourceAlpha" in2="o2" operator="out" result="ra2"/>
+      <feFlood flood-color="${shade(M.rim, -.45)}" flood-opacity=".7"/><feComposite in2="ra2" operator="in" result="r2"/><feComposite in="r2" in2="d" operator="in" result="rin2"/>
+      <feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2" seed="9" result="g"/><feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  .5 0 0 0 -.17" result="ga"/><feComposite in="ga" in2="d" operator="in" result="gr"/>
+      <feMerge><feMergeNode in="d"/><feMergeNode in="rin2"/><feMergeNode in="rin"/><feMergeNode in="gr"/></feMerge></filter></defs>`;
+  const edge = `stroke="${M.rim}" stroke-opacity=".55" stroke-width="1.6" stroke-linejoin="round"`, dk = `stroke="${ink}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"`;
+  let b = `<ellipse cx="120" cy="260" rx="150" ry="270" fill="url(#${k}u)"/>`;
+  // cloak, ragged at the hem
+  const W = M.wide ? 112 : 82; let zig = ""; for (let x = 120 - W, i = 0; x <= 120 + W; x += 15, i++) zig += ` L${x} ${i % 2 ? 504 : 488}`;
+  b += `<path d="M80 114 Q${120 - W - 30} 280 ${120 - W} 490${zig} Q${120 + W + 30} 280 160 114Z" fill="url(#${k}c)" ${dk}/><path d="M80 114 Q${120 - W - 30} 280 ${120 - W} 490" fill="none" ${edge}/>`;
+  if (M.wide) b += `<path d="M84 150 Q10 220 -6 300 Q40 270 84 250Z M156 150 Q230 220 246 300 Q200 270 156 250Z" fill="${M.cloth}" opacity=".6" ${dk}/>`;
+  // legs or robe
+  if (M.legs) b += `<path d="M92 270 L118 270 L113 496 L87 496Z" fill="url(#${k}t)" ${dk}/><path d="M122 270 L148 270 L153 496 L127 496Z" fill="url(#${k}t)" ${dk}/><path d="M84 470 H116 L118 502 H80Z M124 470 H156 L160 502 H122Z" fill="#0c0a0e" ${dk}/>`;
+  else b += `<path d="M90 268 Q120 284 150 268 L178 498 Q120 512 62 498Z" fill="url(#${k}t)" ${dk}/><path d="M62 490 Q120 506 178 490" fill="none" stroke="${M.trim}" stroke-width="5" stroke-linecap="round"/><path d="M120 290 L120 504 M98 300 Q92 400 86 496 M142 300 Q148 400 154 496" stroke="rgba(0,0,0,.35)" stroke-width="4" fill="none"/>`;
+  // torso
+  b += `<path d="M78 120 Q120 104 162 120 L158 282 Q120 296 82 282Z" fill="url(#${k}a)" ${dk}/><path d="M80 124 Q76 200 84 280" fill="none" ${edge}/>`;
+  if (M.armor) b += `<path d="M86 150 Q120 160 154 150 M86 186 Q120 196 154 186 M86 222 Q120 232 154 222" stroke="rgba(255,255,255,.22)" stroke-width="3" fill="none"/><path d="M120 126 V282" stroke="rgba(0,0,0,.4)" stroke-width="3"/>`;
+  if (M.chain) b += `<path d="M92 124 Q120 196 148 124" fill="none" stroke="${M.trim}" stroke-width="4"/><circle cx="120" cy="178" r="9" fill="${M.trim}" ${G}/>`;
+  b += `<path d="M80 266 Q120 282 160 266 L160 282 Q120 298 80 282Z" fill="${M.trim}" opacity=".85" ${dk}/><circle cx="120" cy="278" r="7" fill="${M.glow}" ${G}/>`;
+  // shoulders
+  b += `<ellipse cx="72" cy="128" rx="27" ry="17" fill="url(#${k}a)" ${dk}/><ellipse cx="168" cy="128" rx="27" ry="17" fill="url(#${k}a)" ${dk}/><path d="M48 124 Q72 108 96 124 M144 124 Q168 108 192 124" fill="none" ${edge}/>`;
+  if (M.fur) b += `<path d="M64 112 Q92 138 120 118 Q148 138 176 112 Q168 150 120 152 Q72 150 64 112Z" fill="#c8d2dc" ${dk} opacity=".95"/><path d="M76 120 l6 12 l6 -10 l8 12 l6 -10 l8 12 l6 -10 l8 12 l6 -10 l8 12 l6 -10" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="2"/>`;
+  const arm = (p, hx, hy) => `<path d="${p}" fill="none" stroke="${ink}" stroke-width="24" stroke-linecap="round"/><path d="${p}" fill="none" stroke="${shade(M.cloth, .12)}" stroke-width="19" stroke-linecap="round"/><path d="${p}" fill="none" stroke="${M.rim}" stroke-opacity=".5" stroke-width="2" stroke-linecap="round" transform="translate(7 0)"/><circle cx="${hx}" cy="${hy}" r="10" fill="#14101a" ${dk}/>`;
+  let pre = "", arms = "", post = "";
+  switch (M.item) {
+    case "sword": pre = `<rect x="117" y="296" width="6" height="210" fill="url(#${k}m)" ${dk} ${G}/><rect x="96" y="290" width="48" height="9" rx="3" fill="${M.trim}" ${dk}/><rect x="116" y="266" width="8" height="26" fill="#1a1620" ${dk}/><circle cx="120" cy="262" r="8" fill="${M.glow}" ${G}/>`;
+      arms = arm("M76 134 Q58 230 114 290", 114, 290) + arm("M164 134 Q182 230 126 290", 126, 290); break;
+    case "tome": post = `<ellipse cx="136" cy="196" rx="60" ry="46" fill="url(#${k}u)"/><path d="M92 236 L134 224 L176 236 L176 252 L134 240 L92 252Z" fill="#1a1308" ${dk}/><path d="M96 232 L134 221 L172 232 L134 232Z" fill="#fff0c0" ${G}/><path d="M100 226 Q134 214 168 226" stroke="${M.glow}" stroke-width="2" fill="none"/>`;
+      arms = arm("M76 134 Q40 226 98 246", 98, 246) + arm("M164 134 Q196 200 172 246", 172, 246); break;
+    case "flame": arms = arm("M76 134 Q50 220 72 272", 72, 272) + arm("M164 134 Q214 130 200 172", 200, 172);
+      post = `<ellipse cx="200" cy="130" rx="56" ry="60" fill="url(#${k}u)"/><path d="M200 162 Q178 142 190 116 Q194 130 202 126 Q198 104 212 84 Q222 118 220 138 Q222 154 200 162Z" fill="#ffd08a" ${G}/><path d="M200 158 Q188 144 198 128 Q206 140 206 150Z" fill="#fff5d8"/>`; break;
+    case "spear": pre = `<rect x="193" y="30" width="6" height="478" rx="3" fill="#3a2a1c" ${dk}/><path d="M196 -8 L210 40 L196 32 L182 40Z" fill="url(#${k}m)" ${dk} ${G}/>`;
+      arms = arm("M164 134 Q206 190 196 244", 196, 244) + arm("M76 134 Q40 200 62 254", 62, 254);
+      post = `<circle cx="54" cy="262" r="48" fill="url(#${k}a)" ${dk}/><circle cx="54" cy="262" r="38" fill="none" stroke="${M.trim}" stroke-width="3" stroke-opacity=".7"/><circle cx="54" cy="262" r="11" fill="${M.trim}" ${dk} ${G}/>`; break;
+    case "tablet": pre = `<ellipse cx="120" cy="214" rx="64" ry="50" fill="url(#${k}u)"/><rect x="92" y="186" width="56" height="66" rx="6" fill="#0e1428" ${dk}/><rect x="96" y="190" width="48" height="58" rx="4" fill="none" stroke="${M.glow}" stroke-width="2" ${G}/><path d="M102 202 h36 M102 214 h28 M102 226 h36 M102 238 h20" stroke="${M.glow}" stroke-width="3" stroke-linecap="round" ${G}/>`;
+      arms = arm("M76 134 Q62 230 96 242", 96, 242) + arm("M164 134 Q178 230 144 242", 144, 242); break;
+    case "scales": pre = `<ellipse cx="120" cy="190" rx="90" ry="50" fill="url(#${k}u)"/><path d="M64 170 L176 170 M120 170 V198" stroke="${M.trim}" stroke-width="4" stroke-linecap="round" ${G}/><path d="M64 170 L50 218 M64 170 L78 218 M176 170 L162 218 M176 170 L190 218" stroke="${M.trim}" stroke-width="2" ${G}/><ellipse cx="64" cy="220" rx="20" ry="6" fill="${M.trim}" ${dk} ${G}/><ellipse cx="176" cy="220" rx="20" ry="6" fill="${M.trim}" ${dk} ${G}/>`;
+      arms = arm("M76 134 Q64 200 104 204", 104, 204) + arm("M164 134 Q176 200 136 204", 136, 204); break;
+    case "lantern": arms = arm("M76 134 Q50 220 72 268", 72, 268) + arm("M164 134 Q204 170 196 214", 196, 214);
+      post = `<circle cx="196" cy="256" r="66" fill="url(#${k}u)"/><path d="M196 222 V236" stroke="#8a7a58" stroke-width="3"/><path d="M182 238 L196 226 L210 238Z" fill="${M.trim}" ${dk}/><rect x="184" y="238" width="24" height="34" rx="5" fill="#2a1e10" ${dk}/><rect x="188" y="243" width="16" height="24" rx="3" fill="#ffd88a" ${G}/>`; break;
+  }
+  b += pre + arms + post;
+  // head
+  b += `<rect x="108" y="96" width="24" height="30" fill="#0e0b12" ${dk}/>`;
+  if (M.head === "crown" || M.head === "circlet") b += `<path d="M92 60 Q70 120 80 200 Q96 160 96 112Z" fill="${M.hair || "#201414"}" ${dk}/>${M.head === "crown" ? `<path d="M148 60 Q176 120 160 214 Q146 160 146 112Z" fill="${M.hair}" ${dk}/>` : ""}`;
+  if (M.head === "hood") b += `<path d="M82 78 Q80 18 120 10 Q160 18 158 78 Q160 108 146 122 L94 122 Q80 108 82 78Z" fill="url(#${k}c)" ${dk}/><path d="M120 10 Q128 -2 146 0 Q134 8 130 16Z" fill="url(#${k}c)" ${dk}/><path d="M86 80 Q84 28 120 18" fill="none" ${edge}/>`;
+  if (M.head === "helm") b += `<path d="M120 12 Q100 -22 66 0 Q96 -2 112 22Z" fill="#8a1c20" ${dk}/><path d="M86 78 Q84 22 120 14 Q156 22 154 78 L150 108 Q120 120 90 108Z" fill="url(#${k}m)" ${dk}/><path d="M86 78 Q84 24 120 16" fill="none" ${edge}/><path d="M92 74 H148" stroke="#07060a" stroke-width="8"/><path d="M120 24 V110" stroke="rgba(0,0,0,.35)" stroke-width="3"/>`;
+  if (M.head === "mitre") b += `<path d="M92 44 Q96 -20 120 -44 Q144 -20 148 44Z" fill="url(#${k}a)" ${dk}/><path d="M92 44 Q96 -20 120 -44" fill="none" ${edge}/><path d="M120 -30 V40 M104 30 Q120 20 136 30" stroke="${M.trim}" stroke-width="3" fill="none" ${G}/>`;
+  if (M.head !== "hood" && M.head !== "helm") b += `<ellipse cx="120" cy="72" rx="23" ry="28" fill="#1b1318" ${dk}/><path d="M98 74 Q100 96 120 100 Q140 96 142 74 Q134 92 120 94 Q106 92 98 74Z" fill="#d2ae98" opacity=".55"/>`;
+  if (M.head === "mitre") b += `<path d="M96 70 Q120 52 144 70 Q146 60 120 46 Q94 60 96 70Z" fill="${M.cloth}" ${dk}/>`;
+  if (M.head === "circlet") b += `<path d="M96 54 Q120 44 144 54" fill="none" stroke="${M.trim}" stroke-width="4" ${G}/><circle cx="120" cy="49" r="4" fill="${M.glow}" ${G}/><circle cx="120" cy="34" r="13" fill="${M.hair}" ${dk}/>`;
+  if (M.head === "crown") b += `<path d="M94 50 L100 26 L110 44 L120 18 L130 44 L140 26 L146 50 Q120 42 94 50Z" fill="${M.trim}" ${dk} ${G}/>`;
+  if (M.head === "hood") b += `<ellipse cx="120" cy="76" rx="22" ry="27" fill="#07060a"/><path d="M100 90 Q120 112 140 90 Q130 104 120 106 Q110 104 100 90Z" fill="#d2ae98" opacity=".35"/>`;
+  b += `<ellipse cx="110" cy="72" rx="5.5" ry="1.8" fill="${M.eye}" ${G}/><ellipse cx="130" cy="72" rx="5.5" ry="1.8" fill="${M.eye}" ${G}/>`;
+  if (M.head === "helm") b = b.replace(`<ellipse cx="110" cy="72" rx="5.5"`, `<ellipse cx="108" cy="74" rx="6"`).replace(`<ellipse cx="130" cy="72" rx="5.5"`, `<ellipse cx="132" cy="74" rx="6"`);
+  b += `<ellipse cx="120" cy="505" rx="104" ry="13" fill="${M.glow}" opacity=".22" ${G}/>`;
+  if (sc !== 1) b = `<g transform="translate(120 505) scale(${sc}) translate(-120 -505)">${b}</g>`;
+  b = `<g filter="url(#${k}f)">${b}</g>`;
+  const cy = Math.round(505 - 439 * sc), vb = head ? `54 ${cy - 86} 132 150` : "-20 -56 280 572";
+  return `<svg viewBox="${vb}" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" ${head ? 'preserveAspectRatio="xMidYMid slice"' : ""}>${d}${b}</svg>`;
+}
+function charSvg(id, head) {
+  if (ART[id]) return `<img class="art${head ? " head" : ""}" src="/static/art/${id}.png" alt="" draggable="false">`;
+  return mythSvg(id, head);
+}
+// look for real artwork: static/art/<id>.png (a transparent full-length PNG works best)
+function probeArt() {
+  let hit = false;
+  Promise.all(ORDER.map(id => new Promise(res => { const im = new Image(); im.onload = () => { ART[id] = true; hit = true; res(); }; im.onerror = res; im.src = "/static/art/" + id + ".png"; })))
+    .then(() => { if (hit) rerenderArt(); });
+}
+function rerenderArt() {
+  const bar = $("mapbar"); bar.replaceChildren(); buildBar();
+  if (here !== "court") buildScene(here), updateScene();
+}
 
 // ================= the journey: map -> characters -> courtroom =================
 const STOPS = ["map", ...ORDER, "court"];
@@ -912,7 +764,7 @@ function portrait(id, head = false) {
 }
 function face(id) { return el("span", {class: "face", ariaHidden: "true"}, portrait(id, true)); }
 
-function buildWorld() {
+function buildBar() {
   const bar = $("mapbar");
   STOPS.forEach(id => {
     const b = el("button", {class: "stop", type: "button"});
@@ -922,19 +774,22 @@ function buildWorld() {
     b.firstChild.style.cssText += "display:flex;align-items:center;justify-content:center;font-size:16px;";
     b.append(nameOf(id).replace("Judge ", "Judge "), el("span", {class: "dot"}));
     b.onclick = () => travel(id);
+    if (id === here) b.classList.add("on");
     bar.append(b);
   });
+}
+function buildWorld() {
+  buildBar();
   $("prev").onclick = () => travel(STOPS[STOPS.indexOf(here) - 1]);
   $("next").onclick = () => travel(STOPS[STOPS.indexOf(here) + 1]);
   document.addEventListener("keydown", e => {
     const t = e.target, tag = t && t.tagName;
     if (e.key === "Escape" && !$("tour").hidden) { endTour(); return; }
-    if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || (t.closest && t.closest("#hall"))) return;
+    if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
     if (e.key === "ArrowRight") travel(STOPS[STOPS.indexOf(here) + 1]);
     else if (e.key === "ArrowLeft") travel(STOPS[STOPS.indexOf(here) - 1]);
     else if (e.key === "m" || e.key === "M") travel("map");
   });
-  $("hall").addEventListener("dblclick", e => { const f = e.target.closest && e.target.closest(".fig"); if (f && f.dataset.id) travel(f.dataset.id); });
   $("howto").onclick = () => startTour();
   showStop(1, true);
 }
@@ -947,7 +802,7 @@ function travel(to, opt = {}) {
 function showStop(dir, first) {
   const sc = $("scene"), hall = $("hall");
   document.querySelectorAll("#mapbar .stop").forEach(b => { const on = b.dataset.go === here; b.classList.toggle("on", on); if (on && !first) b.scrollIntoView({block: "nearest", inline: "center", behavior: "smooth"}); });
-  if (here === "court") { sc.hidden = true; hall.hidden = false; fitHall(); setView(); }
+  if (here === "court") { sc.hidden = true; hall.hidden = false; }
   else { hall.hidden = true; sc.hidden = false; buildScene(here); sc.classList.remove("in-l", "in-r"); void sc.offsetWidth; if (!first) sc.classList.add(dir > 0 ? "in-r" : "in-l"); }
   const i = STOPS.indexOf(here);
   $("prev").disabled = i === 0; $("next").disabled = i === STOPS.length - 1;
@@ -957,16 +812,20 @@ function showStop(dir, first) {
 function buildScene(id) {
   const sc = $("scene"); sc.replaceChildren(); sc.className = "scene"; sc.dataset.id = id;
   if (id === "map") return buildMap(sc);
-  const L = LOOK[id], back = el("div", {class: "back"}); back.insertAdjacentHTML("beforeend", `<svg viewBox="0 0 1000 600" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${BACK[L.back]()}</svg>`);
-  sc.classList.add("fx-" + FX[L.back]);
-  const fx = el("div", {class: "fxlayer"});
-  for (let i = 0; i < 18; i++) { const p = el("i", {class: "p"}); p.style.setProperty("--l", Math.round(Math.random() * 100) + "%"); p.style.setProperty("--sz", (2 + Math.random() * 4).toFixed(1) + "px");
-    p.style.setProperty("--dur", (6 + Math.random() * 8).toFixed(1) + "s"); p.style.setProperty("--dl", "-" + (Math.random() * 12).toFixed(1) + "s"); p.style.setProperty("--dx", Math.round((Math.random() - .5) * 120) + "px"); fx.append(p); }
-  const hero = el("div", {class: "hero"}); hero.dataset.status = "idle"; hero.append(portrait(id)); hero.append(el("div", {class: "think"}, "···"));
-  const dlg = el("div", {class: "dialog"}, el("div", {class: "nm"}, nameOf(id)), el("div", {class: "ti"}, CHAR[id].title + " · " + roleOf(id)), el("div", {class: "mdl"}), el("span", {class: "chip"}, "idle"), el("div", {class: "say"}));
+  const back = el("div", {class: "back", ariaHidden: "true"});
+  const image = portrait(id);
+  const hero = el("div", {class: "hero"}, image, el("div", {class: "think"}, "···"));
+  hero.dataset.status = "idle";
+  const {title, bio} = CHAR[id];
+  const dlg = el("div", {class: "dialog"},
+    el("div", {class: "nm"}, nameOf(id)),
+    el("div", {class: "ti"}, title + " · " + roleOf(id)),
+    el("p", {class: "bio"}, bio),
+    el("div", {class: "mdl"}),
+    el("span", {class: "chip"}, "idle"),
+    el("div", {class: "say"}));
   const n = STOPS.indexOf(id);
-  sc.append(back, fx, hero, dlg, el("div", {class: "count"}, `Stop ${n} of ${ORDER.length}`));
-  sc.onmousemove = e => { const b = sc.getBoundingClientRect(); back.style.transform = `translate(${(-((e.clientX - b.left) / b.width - .5) * 24).toFixed(1)}px,${(-((e.clientY - b.top) / b.height - .5) * 10).toFixed(1)}px)`; };
+  sc.append(back, hero, dlg, el("div", {class: "count"}, `Stop ${n} of ${ORDER.length}`));
 }
 const NODE_AT = {jon:[11, 66], tyrion:[24, 40], daenerys:[38, 70], grey_worm:[52, 42], judge_a:[63, 72], judge_b:[75, 50], judge_c:[86, 74], court:[91, 24]};
 function buildMap(sc) {
@@ -974,15 +833,8 @@ function buildMap(sc) {
   const pts = ["jon", "tyrion", "daenerys", "grey_worm", "judge_a", "judge_b", "judge_c", "court"].map(i => NODE_AT[i].map((v, j) => v * (j ? 6 : 10)));
   let path = `M ${pts[0][0]} ${pts[0][1]}`; for (let i = 1; i < pts.length; i++) { const m = [(pts[i - 1][0] + pts[i][0]) / 2, (pts[i - 1][1] + pts[i][1]) / 2]; path += ` Q ${pts[i - 1][0]} ${pts[i - 1][1]} ${m[0]} ${m[1]}`; } path += ` T ${pts[pts.length - 1][0]} ${pts[pts.length - 1][1]}`;
   const back = el("div", {class: "back"});
-  back.insertAdjacentHTML("beforeend", `<svg viewBox="0 0 1000 600" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-    <defs><radialGradient id="mp" cx=".5" cy=".5" r=".75"><stop offset="0" stop-color="#e6d3a3"/><stop offset=".7" stop-color="#cdb27c"/><stop offset="1" stop-color="#8a6d3c"/></radialGradient></defs>
-    <rect width="1000" height="600" fill="url(#mp)"/>
-    <path d="M0 520 Q140 470 260 520 T520 540 T800 520 T1000 540 V600 H0Z" fill="#6aa0a6" opacity=".55"/>
-    <path d="M60 140 Q150 90 250 150 T430 130 T600 170" fill="none" stroke="#6aa0a6" stroke-width="10" opacity=".5" stroke-linecap="round"/>
-    ${[[80,300],[140,330],[110,270],[300,330],[330,300],[560,150],[610,120]].map(([x, y]) => `<path d="M${x} ${y} l18 -34 l18 34Z" fill="#4c6a45" opacity=".8"/>`).join("")}
-    ${[[200,180],[430,260],[700,200],[820,330],[560,360]].map(([x, y]) => `<path d="M${x - 40} ${y} Q${x} ${y - 36} ${x + 40} ${y}Z" fill="#b99d68" stroke="#8a6d3c" stroke-width="2"/>`).join("")}
+  back.insertAdjacentHTML("beforeend", `<svg viewBox="0 0 1000 600" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
     <path d="${path}" fill="none" stroke="#5a3a22" stroke-width="12" stroke-linecap="round" opacity=".35"/><path d="${path}" fill="none" stroke="#f0cf86" stroke-width="5" stroke-dasharray="4 14" stroke-linecap="round"/>
-    <g transform="translate(900 500)" opacity=".7"><circle r="40" fill="none" stroke="#5a3a22" stroke-width="3"/><path d="M0 -52 L8 0 L0 52 L-8 0Z M-52 0 L0 -8 L52 0 L0 8Z" fill="#5a3a22"/></g>
   </svg>`);
   sc.append(back, el("div", {class: "maptitle"}, "The Road to the Courtroom"));
   [...ORDER, "court"].forEach(id => {
@@ -1025,10 +877,10 @@ function updateScene() {
 const TOUR = [
   {t: "Welcome to the Tribunal", x: "This is a small courtroom you can walk through. A case is put to four advocates and three judges, each played by an AI model. This tour takes under a minute.", go: "map"},
   {t: "The map", x: "Every stop on the road is a character. Press a face on the map or in the bar above, use the arrow buttons, or the left and right keys, to travel. The courtroom is the last stop.", sel: "#mapbar", go: "map"},
-  {t: "Meet the characters", x: "Each scene shows the character's name, their side (defence or prosecution) or school of thought (judges), the model that plays them, and what they say once the case has run.", sel: "#viewport", go: "jon"},
+  {t: "Meet the characters", x: "Each scene introduces the participant and shows their response after the hearing.", sel: "#viewport", go: "jon"},
   {t: "Start a case", x: "Scroll down, choose a version, and press “Run tribunal”. Version 1 uses one model for all seven. Version 2 uses seven different models. The charge sheet is what the case is about.", sel: "#run"},
   {t: "Watch it happen", x: "While the case runs, each character shows a status: waiting, thinking, done or failed. Travel between them to see who is speaking. Their stop in the bar lights up too.", sel: "#mapbar", go: "daenerys"},
-  {t: "The courtroom", x: "The last stop. Everyone is here. Drag to turn the room, scroll to zoom, click a figure to face it, and double-click to visit their scene.", sel: "#viewport", go: "court"},
+  {t: "The courtroom", x: "The last stop shows the three judges and four advocates together, with their status during the hearing.", sel: "#viewport", go: "court"},
   {t: "The verdicts", x: "Three judges rule, each alone. Their verdicts are never merged, and a failure looks like a failure, never like a verdict. The final judgment is yours. You can open this tour again with “How to play”.", go: "map"},
 ];
 let tourAt = -1;
@@ -1053,7 +905,7 @@ function enterHall(skip) {
   const w = $("world");
   if (skip) { g.classList.add("done"); maybeTour(); return; }
   g.classList.add("open");
-  setTimeout(() => { w.classList.remove("arrive"); void w.offsetWidth; w.classList.add("arrive"); dragonOnce(); }, 900);
+  setTimeout(() => { w.classList.remove("arrive"); void w.offsetWidth; w.classList.add("arrive"); }, 900);
   setTimeout(() => { g.classList.add("done"); maybeTour(); }, 2700);
 }
 function showGate() {
@@ -1222,15 +1074,15 @@ async function loadHistory() {
         showError(""); loadHistory();
       } catch (e) { showError("Could not delete the run: " + e.message); }
     };
-    ul.append(el("li", {}, `${r.created_at.slice(0, 19).replace("T", " ")} · ${r.case_id} · v${r.version || 1} · ${r.status} `, b, " ", del));
+    ul.append(el("li", {class: "hrow"}, el("span", {class: "htxt"}, `${r.created_at.slice(0, 19).replace("T", " ")} · ${r.case_id} · v${r.version || 1} · ${r.status}`), el("span", {class: "hbtn"}, b, del)));
   });
 }
 
 (async function init() {
   $("run").onclick = run;
   buildHall(); setMood("idle"); startEmbers();
-  buildWorld();
-  if (reduceMotion) { $("gate").classList.add("done"); dragonOnce(); maybeTour(); } else { $("enter").focus(); }  // the doors open on every visit
+  buildWorld(); probeArt();
+  if (reduceMotion) { $("gate").classList.add("done"); maybeTour(); } else { $("enter").focus(); }  // the doors open on every visit
   try { $("sheet").value = JSON.stringify(await api("/api/charge-sheet"), null, 2); }
   catch (e) { showError("Could not load the default charge sheet: " + e.message); }
   loadHistory();

@@ -1,9 +1,38 @@
+:root {
+  --bg: #101318;
+  --card: #181b21;
+  --card2: #25282d;
+  --ink: #f0e7d8;
+  --muted: #c3b7a6;
+  --line: #4a433d;
+  --edge: #9b8062;
+  --gold: #dfb879;
+  --ember: #eb9a53;
+  --hall-art: url("/static/portraits/tribunal-hall.webp");
+  --map-art: url("/static/portraits/parchment-map.webp");
+}
+
+body {
+  background:
+    radial-gradient(ellipse at 48% -10%, #39465078, transparent 58%),
+    radial-gradient(ellipse at 90% 92%, #61371f52, transparent 62%),
+    linear-gradient(140deg, #14191e, #121113 62%, #1d1612);
+  background-attachment: fixed;
+}
+
+h1 {
+  background-image: linear-gradient(#fff0ce 10%, #d8ad74 65%, #b87e46);
+  animation: none;
+  filter: drop-shadow(0 0 16px #a560344a);
+}
+
 .portrait {
   display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
   object-position: center 22%;
+  filter: saturate(.88) contrast(1.04) brightness(1.04);
 }
 
 .face .portrait {
@@ -24,24 +53,19 @@
   animation: none;
 }
 
-.hero .portrait,
-.fig .body .portrait {
-  border: 1px solid #967349;
+.hero .portrait {
+  border: 1px solid #a47c50;
   border-radius: 48% 48% 5px 5px / 19% 19% 5px 5px;
-  box-shadow: 0 18px 36px #0009, 0 0 25px #d2883626;
+  box-shadow: 0 20px 45px #08090cba, 0 0 25px #c4863d3d;
   transition: filter .4s, box-shadow .4s;
 }
 
-.hero .portrait {
-  filter: drop-shadow(0 0 24px #110a06);
-}
-
 .hero[data-status="running"] .portrait {
-  box-shadow: 0 14px 28px #000a, 0 0 24px #e8913f70;
+  box-shadow: 0 18px 28px #000a, 0 0 28px #e8913f70;
 }
 
 .hero[data-status="failed"] .portrait {
-  box-shadow: 0 14px 28px #000a, 0 0 24px var(--badline);
+  box-shadow: 0 18px 28px #000a, 0 0 24px var(--badline);
 }
 
 .hero[data-status="not_run"] .portrait {
@@ -49,41 +73,168 @@
 }
 
 .scene:not(.map) .back {
-  filter: saturate(.65) brightness(.6);
+  inset: 0;
+  background: #151b21 var(--hall-art) center 39% / cover no-repeat;
+  filter: saturate(.83) brightness(.84);
 }
 
 .scene:not(.map)::after {
-  background: radial-gradient(ellipse at 34% 46%, #c9893b26, transparent 58%),
-    linear-gradient(0deg, #080605 1%, transparent 42%, #0b08063b);
-}
-
-.fig .body {
-  top: -195px;
-  left: -66px;
-  width: 132px;
-  height: 168px;
-}
-
-.fig .body .portrait {
-  box-shadow: 0 9px 18px #000c, inset 0 0 8px #0008;
-}
-
-.fig[data-status="idle"] .body,
-.fig[data-status="waiting"] .body {
-  opacity: .95;
-}
-
-.fig .plate {
-  top: -27px;
-  transform: translateZ(3px);
-}
-
-.hall .wall {
   background:
-    linear-gradient(0deg, #0c0807b3, transparent 30%),
-    repeating-linear-gradient(0deg, #120c09a6 0 2px, #a8895a26 2px 4px, transparent 4px 72px),
-    repeating-linear-gradient(90deg, #18100ca6 0 2px, transparent 2px 152px),
-    linear-gradient(118deg, #151719, #39302a 54%, #211b18);
+    linear-gradient(90deg, #0c0c1096 1%, transparent 41%, #11131880 86%),
+    linear-gradient(0deg, #0a0a0ddd, transparent 50%);
+}
+
+.scene .dialog {
+  background: linear-gradient(155deg, #26292e, #1c1816);
+  border-color: #8e7355;
+}
+
+.scene .dialog .say:not(.fail) {
+  background: linear-gradient(165deg, #efe0c0, #e0caa6);
+}
+
+.scene.map .back {
+  background: #b6996a var(--map-art) center / cover no-repeat;
+}
+
+.scene.map::after {
+  background: radial-gradient(ellipse, transparent 55%, #24130858);
+}
+
+.scene.map .maptitle,
+.scene.map .mapnote {
+  background: #efe0c2ef;
+  box-shadow: 0 2px 12px #422b2059;
+}
+
+.viewport .hall {
+  position: relative;
+  height: auto;
+  min-height: 620px;
+  isolation: isolate;
+  padding: 0 clamp(42px, 7%, 84px) 28px;
+  overflow: hidden;
+  border-color: #75604a;
+  background:
+    linear-gradient(180deg, #1013180a 17%, #11131830 38%, #111318f0 93%),
+    #151b21 var(--hall-art) center top / cover no-repeat;
+}
+
+#hall:not([hidden]) ~ .nav {
+  top: 38px;
+}
+
+.cast {
+  display: grid;
+  gap: 16px;
+  width: min(100%, 680px);
+  margin: auto;
+  padding-top: clamp(120px, 17vw, 205px);
+  color: var(--ink);
+}
+
+.cast-group h3 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 6px;
+  color: #f4d9ad;
+  font: 700 12px var(--serif);
+  letter-spacing: .17em;
+  text-transform: uppercase;
+  text-shadow: 0 1px 5px #080708, 0 1px 10px #080708;
+}
+
+.cast-group h3::before,
+.cast-group h3::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #c49c65);
+}
+
+.cast-group h3::after {
+  background: linear-gradient(90deg, #c49c65, transparent);
+}
+
+.cast-bench {
+  width: min(100%, 450px);
+  margin: auto;
+}
+
+.cast-group ul {
+  display: flex;
+  justify-content: center;
+  gap: clamp(5px, 2vw, 14px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cast-counsel {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(8px, 6vw, 72px);
+}
+
+.cast-member {
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  gap: 3px;
+  flex: 1;
+  min-width: 0;
+  max-width: 130px;
+  padding: 4px 4px 5px;
+  border: 1px solid #b4977180;
+  border-radius: 5px;
+  background: linear-gradient(#292a2be8, #151417f7);
+  box-shadow: 0 4px 15px #0009;
+  text-align: center;
+}
+
+.cast-member .portrait {
+  aspect-ratio: 1.12;
+  height: auto;
+  border-radius: 3px;
+}
+
+.cast-name,
+.cast-status,
+.cast-member .mdl {
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+.cast-name {
+  font: bold clamp(11px, 1.6vw, 14px)/1.14 var(--serif);
+}
+
+.cast-counsel .cast-name {
+  min-height: 2.28em;
+}
+
+.cast-status,
+.cast-member .mdl {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.cast-member .mdl:empty {
+  display: none;
+}
+
+.cast-member[data-status="running"] {
+  border-color: var(--ember);
+  box-shadow: 0 0 18px #efa25b52;
+}
+
+.cast-member[data-status="failed"] {
+  border-color: var(--badline);
+}
+
+.cast-member[data-status="failed"] .cast-status {
+  color: var(--bad);
 }
 
 .judge-heading {
@@ -110,7 +261,7 @@
     left: 50%;
     top: 26px;
     bottom: auto;
-    width: min(70%, 308px);
+    width: min(66%, 240px);
     transform: translateX(-50%);
   }
 
@@ -120,7 +271,22 @@
     top: auto;
     bottom: 10px;
     width: auto;
+    max-height: 46%;
+    overflow: auto;
     transform: none;
+  }
+
+  .viewport .hall {
+    min-height: 500px;
+    padding-inline: 14px;
+  }
+
+  .cast {
+    padding-top: 120px;
+  }
+
+  .cast-member {
+    padding-inline: 3px;
   }
 
   .node.court {
@@ -135,8 +301,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hero .portrait,
-  .fig .body .portrait {
+  .hero .portrait {
     transition: none;
   }
 }
