@@ -51,13 +51,20 @@ def create_app(client_factory=None, db_path=None):
 
         def work():
             try:
-                run_tribunal(copy.deepcopy(sheet), client, models, state, lambda s: store.save_state(rid, s), ver)
+                run_tribunal(copy.deepcopy(sheet), client, models, state, lambda s: store.save_state(rid, s), ver,
+                            lambda rec: store.log_call(rid, rec))
             except Exception as e:  # last resort: record as FAILED, never as a result
                 state.update(status="FAILED", error=f"run crashed: {type(e).__name__}: {e}")
                 store.save_state(rid, state)
 
         background.add_task(work)
         return {"id": rid}
+
+    @app.get("/api/audit")
+    def audit_log(limit: int = 500):
+        """Call log: each charge sheet received, each reply returned, and the model that returned it.
+        Never contains the API key."""
+        return store.calls(max(1, min(limit, 2000)))
 
     @app.get("/api/runs")
     def list_runs():

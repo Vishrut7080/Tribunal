@@ -1,3 +1,4 @@
+import json
 import time
 
 from conftest import FakeClient
@@ -124,3 +125,26 @@ def test_bad_version_is_422(tmp_path, sheet):
     api = make(tmp_path)
     assert api.post("/api/runs?version=3", json=sheet).status_code == 422
     assert api.get("/api/runs").json() == []
+
+
+def test_call_log_records_sheet_replies_and_models_and_no_key(tmp_path, sheet, monkeypatch):
+    monkeypatch.setenv("OPENROUTER_API_KEY", "sk-or-SECRET-KEY-VALUE")
+    api = make(tmp_path)
+    rid = api.post("/api/runs", json=sheet).json()["id"]
+    wait(api, rid)
+    log = api.get("/api/audit").json()
+    assert [x["kind"] for x in log].count("sheet_received") == 1
+    calls = [x for x in log if x["kind"] == "call"]
+    assert len(calls) == 7 and all(x["run_id"] == rid and x["outcome"] == "ok" for x in calls)
+    assert {x["participant"] for x in calls} == {"jon", "tyrion", "daenerys", "grey_worm", "judge_a", "judge_b", "judge_c"}
+    assert all(x["model"] for x in calls) and all(x["content"] for x in calls)
+    assert "SECRET-KEY-VALUE" not in json.dumps(log)
+    api.delete(f"/api/runs/{rid}")
+    assert len(api.get("/api/audit").json()) == 8  # kept after the run is deleted
+
+
+def test_call_log_marks_provider_error(tmp_path, sheet):
+    api = make(tmp_path, FakeClient(overrides={"jon": LLMError("boom")}))
+    wait(api, api.post("/api/runs", json=sheet).json()["id"])
+    errs = [x for x in api.get("/api/audit").json() if x["outcome"] == "provider_error"]
+    assert errs and errs[0]["participant"] == "jon" and "boom" in errs[0]["content"]
