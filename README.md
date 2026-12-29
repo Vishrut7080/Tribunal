@@ -3,7 +3,9 @@
 Case TRB-JS-001: was Jon Snow justified in killing Daenerys Targaryen?
 Course project for Agentic Software Engineering (Plaksha).
 
-Tribunal runs the case through four independent advocates and three judges. The results show each judge’s verdict and reasoning separately.
+**Live app:** [tribunal-m0ar.onrender.com](https://tribunal-m0ar.onrender.com). The free Render plan sleeps when idle, so the first load can take about a minute.
+
+Tribunal runs the case through four independent advocates and three judges. The results show each judge’s verdict and reasoning separately. The Tribunal never acts on a verdict: it only displays the three results, and the final judgment is the reader’s.
 
 ## Run locally
 ```
@@ -26,6 +28,14 @@ Open [localhost:8000](http://localhost:8000). To run the tests, install `require
 [The Render Blueprint](render.yaml) defines the service. Set `OPENROUTER_API_KEY` in the service’s **Environment** settings. After deployment, open the public URL shown on the service’s dashboard and follow the steps above for both versions.
 
 On the free plan the SQLite file lives in `/tmp`, so the service loses its run history on restart.
+
+## Checked on the live app
+Done on [the deployed app](https://tribunal-m0ar.onrender.com) on 29 Dec 2026:
+
+- **Version 1 run:** completed, with three separate verdicts. All three judges said NOT JUSTIFIED. This is plausible, because one model plays every participant. The verdicts are shown side by side and are not merged.
+- **Version 2 run:** completed, with a different model for each of the seven participants.
+- **Forced failure:** in the charge sheet box I changed the second allowed verdict from `"NOT JUSTIFIED"` to `"MAYBE"` and clicked Run tribunal with Version 1 selected. The app refused the input with a red message (`'allowed_verdicts' must be exactly ['JUSTIFIED', 'NOT JUSTIFIED']`), started no run, and showed no verdict. The screenshot also shows the two completed runs under Past runs: [docs/evidence/forced-failure-live.png](docs/evidence/forced-failure-live.png).
+- **Forced provider error (Version 2):** I temporarily set Jon Snow's model in `TRIBUNAL_MODELS_V2` to `fake/model-does-not-exist` and ran Version 2. The provider answered HTTP 400 (not a valid model ID). The run was shown as FAILED, with the message "advocate(s) failed: jon; judges were not run". The other three advocates finished, all three judges showed NOT RUN, and no verdict was shown: [docs/evidence/forced-failure-failed-run-live.png](docs/evidence/forced-failure-failed-run-live.png). I then restored the working model mapping.
 
 ## Design
 See `docs/SPEC.md`. Verdicts from the three judges are shown side by side and never merged. A failure is shown as a failure, never as a verdict.
