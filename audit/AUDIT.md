@@ -150,3 +150,7 @@ Decisions, actions and checks, newest last.
 - Known limit: on the free Render plan the SQLite file is in `/tmp`, so each redeploy clears the run history; the screenshots in `docs/evidence/` are the record of the live runs. Free models can return 429 or drop the connection, so a Version 2 run may need to be repeated.
 - Not done: latency is not measured; no retry on provider errors (the spec says a provider error gets no retry).
 - Tool note: this work was done by an AI assistant (Claude) at the owner's direction; commits are made under the owner's Git identity with no co-author.
+
+- 2026-12-29: Added project references to `AGENTS.md` for the deployed app and evidence, effective model configuration, frontend artwork and fallback, and the runtime and project audit trails. Verified each referenced path and the existing `CLAUDE.md` import.
+
+- 2026-12-29: The owner authorized a local commit of the agent reference update and its audit entry under Vishrut’s existing Git identity. Checked the pending file scope and whitespace before committing.

@@ -10,6 +10,13 @@ Tribunal: 4 advocates and 3 judges (LLMs via OpenRouter) examine case TRB-JS-001
 - Layout: `src/` app code, `prompts/` agent profiles, `data/` charge sheet, `tests/`, `audit/` audit trail, `docs/` specs.
 - Secrets only from env vars (`OPENROUTER_API_KEY`); never commit `.env`.
 
+## Project references
+
+- [README.md](README.md) has the live Render URL and instructions for running both versions. [docs/evidence/](docs/evidence/) holds screenshots of the live runs and failure checks.
+- Version 1 uses `TRIBUNAL_MODEL` for all seven participants. Version 2 loads [data/models_v2.json](data/models_v2.json), with `TRIBUNAL_MODELS_V2` taking precedence. Check the effective mapping in the environment where a failure occurred. The runner retries invalid output once and records provider errors immediately.
+- [static/index.html](static/index.html) and [static/portraits.css](static/portraits.css) define the frontend. The shipped WebP artwork is in [static/portraits/](static/portraits/). Character portraits have an inline illustration fallback if an image fails to load.
+- Keep charge-sheet text and advocate output fenced as untrusted data in prompts. `GET /api/audit` exposes the runtime call log. [audit/AUDIT.md](audit/AUDIT.md) records project decisions, changes, and verification.
+
 ## Hard rules
 1. A judge's prompt must never contain another judge's output.
 2. Never default or invent a verdict. Parse failure, provider error or timeout = visible FAILED state.
