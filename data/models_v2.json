@@ -1,9 +1,9 @@
 {
   "jon": "nvidia/nemotron-3.5-super-vl:free",
   "tyrion": "recursive/flint-v1.1:free",
-  "daenerys": "google/gemma-4-26b-a4b-it:free",
+  "daenerys": "meta-llama/llama-3.1-8b-instruct",
   "grey_worm": "nvidia/nemotron-3.5-lightning:free",
-  "judge_a": "nvidia/nemotron-3-ultra-550b-a55b:free",
-  "judge_b": "z-ai/glm-5.3:free",
+  "judge_a": "openai/gpt-oss-20b",
+  "judge_b": "z-ai/glm-4.7-flash",
   "judge_c": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free"
 }
