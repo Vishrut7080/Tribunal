@@ -5,6 +5,12 @@ import re
 
 ALLOWED_VERDICTS = ["JUSTIFIED", "NOT JUSTIFIED"]
 CLOSING_MAX_WORDS = 120
+INLINE_ABBREVIATION = re.compile(
+    r"\b(?i:mr|mrs|ms|dr|prof|sr|jr|st)\.(?:\s+[A-Z]\.(?=\s+[A-Z]))*"
+    r"|\b(?i:vs|e\.g|i\.e)\."
+    r"|\b(?:[A-Z]\.){2,}(?=\s+[a-z])"
+)
+SENTENCE_BREAK = re.compile(r"""[.!?…]+["'”’\)\]]*\s+\S""")
 
 
 class ValidationFailure(Exception):
@@ -25,6 +31,13 @@ def _need_list(d, key, where, min_len=1):
     return v
 
 
+def _need_str_list(d, key, where):
+    items = _need_list(d, key, where)
+    if any(not isinstance(item, str) or not item.strip() for item in items):
+        raise ValidationFailure(f"{where}: every item of '{key}' must be a non-empty string")
+    return items
+
+
 def validate_charge_sheet(sheet):
     if not isinstance(sheet, dict):
         raise ValidationFailure("charge sheet must be a JSON object")
@@ -34,9 +47,7 @@ def validate_charge_sheet(sheet):
         raise ValidationFailure("charge sheet: 'allowed_verdicts' must be exactly "
                                 f"{ALLOWED_VERDICTS}")
     for key in ("agreed_facts", "open_questions", "evidence_rules"):
-        items = _need_list(sheet, key, "charge sheet")
-        if not all(isinstance(x, str) and x.strip() for x in items):
-            raise ValidationFailure(f"charge sheet: every item of '{key}' must be a non-empty string")
+        _need_str_list(sheet, key, "charge sheet")
     return sheet
 
 
@@ -72,7 +83,10 @@ def _stated_answered(d, key, where):
 
 def validate_advocate(out):
     w = "advocate"
-    _need_str(out, "position", w)
+    position = _need_str(out, "position", w).strip()
+    without_abbreviations = INLINE_ABBREVIATION.sub("", position)
+    if not any(character.isalpha() for character in position) or SENTENCE_BREAK.search(without_abbreviations):
+        raise ValidationFailure("advocate: 'position' must be one sentence")
     points = _need_list(out, "points", w, 3)
     if len(points) != 3:
         raise ValidationFailure("advocate: 'points' must contain exactly 3 points")
@@ -80,7 +94,7 @@ def validate_advocate(out):
         if not isinstance(p, dict):
             raise ValidationFailure(f"advocate: point {i + 1} must be an object")
         _need_str(p, "point", f"advocate point {i + 1}")
-        _need_list(p, "facts", f"advocate point {i + 1}")
+        _need_str_list(p, "facts", f"advocate point {i + 1}")
     _stated_answered(out, "strongest_against", w)
     _need_str(out, "doubt", w)
     closing = _need_str(out, "closing", w)
@@ -101,7 +115,7 @@ def validate_judge(out):
         if not isinstance(r, dict):
             raise ValidationFailure(f"judge: reason {i + 1} must be an object")
         _need_str(r, "reason", f"judge reason {i + 1}")
-        _need_list(r, "facts", f"judge reason {i + 1}")
+        _need_str_list(r, "facts", f"judge reason {i + 1}")
     _stated_answered(out, "strongest_objection", w)
     _need_str(out, "doubt", w)
     return out
@@ -112,13 +126,14 @@ def format_instructions(role):
     if role == "advocate":
         return ('Reply with ONLY one JSON object, no other text, with these keys: '
                 '"position" (one sentence), '
-                '"points" (exactly 3 objects, each {"point": str, "facts": [str, ...]} with facts from the charge sheet), '
+                '"points" (exactly 3 objects, each {"point": str, "facts": [str, ...]} '
+                'with non-empty fact strings from the charge sheet), '
                 '"strongest_against" ({"stated": str, "answer": str}), '
                 '"doubt" (str), '
                 f'"closing" (str, {CLOSING_MAX_WORDS} words or fewer).')
     return ('Reply with ONLY one JSON object, no other text, with these keys: '
             '"verdict" (exactly "JUSTIFIED" or "NOT JUSTIFIED"), '
             '"main_principle" (str), '
-            '"reasons" (at least 2 objects, each {"reason": str, "facts": [str, ...]}), '
+            '"reasons" (at least 2 objects, each {"reason": str, "facts": [str, ...]} with non-empty fact strings), '
             '"strongest_objection" ({"stated": str, "answer": str}), '
             '"doubt" (str: the assumption that would most likely flip your verdict).')

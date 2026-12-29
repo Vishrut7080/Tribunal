@@ -118,3 +118,11 @@ Decisions, actions and checks, newest last.
 - 2026-12-29: Added `data/models_v2.json` with the seven agreed free OpenRouter model IDs. Confirmed the local application resolver loads seven distinct models, and all 29 model and API tests passed. No live provider calls were made.
 
 - 2026-12-29: The owner authorized local commits for the pending frontend, ignore rule, audit, and Version 2 configuration using Vishrut’s existing Git identity. Ran the full pytest suite (59 passed), checked JavaScript syntax and verified the seven-model JSON and staged file scope.
+
+## 2026-12-29 - Submission documentation and output validation
+
+- Created the local `submission-polish` branch from `main` for the requested README and validation changes.
+- Replaced the README’s initial status with run instructions for both versions and guidance for finding the live URL in the Render dashboard. GitHub had no deployment link, and the candidate Render endpoint could not be verified.
+- Added punctuation-based validation for the advocate’s one-sentence position, with allowances for common abbreviations and decimals. Required nonempty strings in fact lists for every advocate point and judge reason. Added regression tests and ran the full suite (77 passed).
+
+- 2026-12-29: The owner authorized merging `submission-polish` into `main`. Verified both branches share the same starting commit and the only pending changes are the README, validators, tests, and audit. Use Vishrut’s existing Git identity for the branch commit and fast-forward `main`.

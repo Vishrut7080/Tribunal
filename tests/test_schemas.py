@@ -29,6 +29,31 @@ def test_advocate_ok():
     validate_advocate(good_advocate())
 
 
+@pytest.mark.parametrize("position", [
+    "Jon was justified. He acted to protect others.",
+    "Did Jon have a choice? He believed he did not.",
+    "Jon said “I had no choice.”\nHis doubts remained.",
+    "Read charge sheet A. Jon believed he had no choice.",
+    "...",
+])
+def test_advocate_rejects_position_without_exactly_one_sentence(position):
+    advocate = good_advocate()
+    advocate["position"] = position
+    with pytest.raises(ValidationFailure, match="position.*one sentence"):
+        validate_advocate(advocate)
+
+
+@pytest.mark.parametrize("position", [
+    "Jon believed no other option would work",
+    "Jon acted, e.g. to protect others, after 1.5 days of unrest.",
+    "Dr. A. Smith describes the U.S. rule as an analogy.",
+])
+def test_advocate_accepts_single_position_with_inline_periods(position):
+    advocate = good_advocate()
+    advocate["position"] = position
+    validate_advocate(advocate)
+
+
 def test_advocate_closing_limit():
     a = good_advocate(); a["closing"] = " ".join(["w"] * 120); validate_advocate(a)
     a["closing"] = " ".join(["w"] * 121)
@@ -64,6 +89,18 @@ def test_judge_needs_two_reasons():
     j = good_judge(); j["reasons"] = j["reasons"][:1]
     with pytest.raises(ValidationFailure):
         validate_judge(j)
+
+
+@pytest.mark.parametrize("item", ["", "  ", None, 3, {"fact": "text"}])
+@pytest.mark.parametrize(("factory", "key", "validate"), [
+    (good_advocate, "points", validate_advocate),
+    (good_judge, "reasons", validate_judge),
+])
+def test_evidence_lists_require_nonempty_strings(item, factory, key, validate):
+    output = factory()
+    output[key][0]["facts"].append(item)
+    with pytest.raises(ValidationFailure, match="facts.*non-empty string"):
+        validate(output)
 
 
 def test_parse_json_plain_fenced_and_garbage():
